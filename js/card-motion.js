@@ -84,8 +84,8 @@ async function run(){
  id('btn-next-hand').addEventListener('click',e=>{e.stopImmediatePropagation();parent.document.getElementById('again').click()},{capture:true});
 }
 function direct(r){
- Object.assign(Showdown.ORDER,{lock:'0',verdict:'rail',opp:'0',callout:'0',river:'0',runout:'silent',order:'clockwise'});
- settings.sdSmash='off';settings.sdAwardPot='always';settings.sdWinChance=false;
+ Object.assign(Showdown.ORDER,{lock:'0',verdict:'rail',opp:'0',callout:'0',river:L.sweat?'peek':'0',runout:'silent',order:'clockwise'});
+ settings.sdSmash='off';settings.sdAwardPot='always';settings.sdWinChance=L.sweat;
  const pace=pacedSleep,old=sleep;
  pacedSleep=ms=>pace(ms*.45);
  sleep=ms=>old(ms===SHOWDOWN_RAIL_TIMING.readableHoldMs?0:ms);
@@ -104,7 +104,7 @@ function makeScene(pot,r){
  const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
  const center=el=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height}};
  const ordered=arrangeHandForDisplay(pot.cat,pot.cards);
- const source=ordered.map(c=>showdownRailSource(c,winner));
+ const source=ordered.map(c=>showdownRailSource(c,winner)).concat(Array.from(seatEls[lost?"you":r.id].cardsContainer.children));
  if(source.some(e=>!e))throw Error('Missing winning card');
  const W=innerWidth,Ht=innerHeight, board=center(id('board')),opp=center(seatEls[r.id].root);
  const layer=document.createElement('div'),shade=document.createElement('div');
@@ -129,7 +129,92 @@ function makeScene(pot,r){
  }
  let time=0,prev=0,returning=false,drag=null,dx=0,dy=0,closed=false,clicked=false;
  let mode=L.mode;
- const hold=()=>o.travel+4*o.stagger+o.settle+160;
+ function presentation(){
+  const seat=seatEls[r.id].root,foes=game.players.filter(p=>p!==r&&!p.isHuman).map(p=>seatEls[p.id].root);
+  const dock=center(id('your-seat-dock')).y-center(id('your-seat-dock')).h/2;
+  const tray=document.querySelector('#felt .ct-tray[data-tray=well]'),chips=tray&&center(tray).w?center(tray):{x:W/2,y:dock*.7,h:45};
+  const me=game.players[0],loser=lost?me:r;
+  const who=lost?r.name.toUpperCase()+' WINS':'YOU WIN';
+  const title=['PAIR OF KINGS','STRAIGHT','FULL HOUSE','FOUR OF A KIND'][L.kind];
+  const detail=['QUEEN HIGH KICKER','SIX TO TEN','KINGS OVER SEVENS','FOUR KINGS'][L.kind];
+  const beaten=['ACE HIGH','PAIR OF ACES','TWO PAIR','TWO PAIR'][L.kind];
+  const lower=['ACE HIGH','ACES','ACES & SEVENS','ACES & KINGS'][L.kind];
+  const their=lost?title:beaten,yours=lost?beaten:title;
+  const old=[seat,...foes,id('hand-strength'),id('banner')].map(n=>[n,n.style.cssText]);
+  const panel=id('hand-strength'),banner=id('banner'),contents=[panel.innerHTML,banner.innerHTML];
+  
+  const top=chips.y-chips.h*.5;
+  const unit=Math.min(W/430,top/365,1.14);
+  const texts=[];
+  function line(content,x,y,size,color,delay,max=.94){
+   const n=document.createElement('div');
+   n.textContent=content;
+   n.style.cssText='position:absolute;text-align:center;white-space:nowrap;line-height:1;font-family:var(--font-hdr);text-shadow:0 3px #100d10,0 0 9px #100d10;left:'+x+'px;top:'+y+'px;color:'+color+';font-size:'+Math.min(size*unit,W*max/content.length)+'px';
+   layer.append(n);texts.push([n,delay])
+  }
+  const gold='var(--accent-bright)',cream='var(--ink)',cx=W/2;
+  let seatX,seatY,seatScale,loseX,loseY,mid,width;
+  
+  function layout(){
+   texts.splice(0).forEach(([n])=>n.remove());
+   const stage=mode==='S',duel=mode==='D';
+   seatX=stage?W*.194:duel?W*.15:opp.x;
+   seatY=stage?top*.205:duel?top*.204:opp.y;
+   seatScale=stage?Math.min(.88,top*.31/opp.h):duel?Math.min(.86,top*.35/opp.h):1;
+   mid=top*(stage?.802:duel?.807:.814);
+   width=Math.min(W*(stage?.177:duel?.147:.137),top*(stage?.203:.173));
+   loseX=stage?W*.635:duel?W*(lost?.756:.395):lost?cx:opp.x;
+   loseY=stage?top*.135:duel?top*.112:lost?dock-12:opp.y+opp.h/2+26;
+   if(stage){
+    line((lost?'YOU':r.name.toUpperCase())+'  /  '+beaten,loseX,top*.265,11,cream,130,.67);
+    line(lower,loseX,top*.325,8,gold,205,.62);
+    line(who,cx,top*.486,23,gold,400);
+    line(title,cx,top*.583,14,cream,515);
+   }else if(duel){
+    line(r.name.toUpperCase(),W*.395,top*.23,10,lost?gold:cream,60,.24);
+    line('YOU',W*.756,top*.23,10,lost?cream:gold,80,.25);
+    line(their,W*.395,top*.301,10,lost?gold:cream,150,.274);
+    line(yours,W*.756,top*.301,10,lost?cream:gold,190,.32);
+    line('VS',W*.57,top*.224,8,gold,140);
+    line(winner.hand.map(c=>c.rank+c.suit).join(' '),W*(lost?.395:.756),top*.115,11,cream,110,.27);
+    line(who,cx,top*.468,20,gold,450);
+    line(title+'  /  '+detail,cx,top*.572,10,cream,530);
+   }else{
+    line(who,lost?cx:W*.735,top*.593,14,gold,355);
+   }
+   const fy=(chips.y+dock)*.5+14*unit;
+   if(!lost||stage||duel)line(stage?detail:duel?(lost?'YOU':r.name.toUpperCase())+'  /  '+lower:title,cx,Math.min(dock-24,fy+14*unit),11,cream,695,.51);
+   const money=lost?'YOU  -800':'YOU  +800';
+   line(money,cx,(!lost||stage||duel)?dock-26*unit:dock-72*unit,14,gold,780);
+   const bg=stage?'#0b0c0d':duel?'#101017':'#0b0c0d';
+   shade.style.cssText='position:absolute;inset:0;background:'+bg+';mask-image:radial-gradient(ellipse '+(opp.w*.79)+'px '+(opp.h*.78)+'px at '+seatX+'px '+seatY+'px, transparent 48%,black 99%),linear-gradient(black 0 '+(top-12)+'px,transparent '+(top+28)+'px,transparent '+(dock-4)+'px,transparent 100%);mask-composite:intersect';
+   panel.style.flexDirection='column';panel.style.padding='1px';panel.innerHTML='<span class="crt-line-primary">'+(stage||duel?title:who)+'</span><span style="display:block;margin-top:4px" class="crt-line-secondary">'+(stage||duel?detail:title)+'</span>';
+   banner.innerHTML='<span class="crt-line-primary">'+(stage||duel?who:'BEATS '+beaten)+'</span><span style="display:block;margin-top:4px" class="crt-line-secondary">'+(stage||duel?'POT 1,600':lower)+'</span>';
+  }
+  function update(t,back,amount){
+   const p=back?amount:1-(1-clamp(t/405))**3;
+   seat.style.translate=(seatX-opp.x)*p+'px '+(seatY-opp.y)*p+'px';
+   seat.style.scale=1+(seatScale-1)*p;
+   seat.style.zIndex='55';
+   foes.forEach(n=>n.style.opacity=1-(mode==='M'?.27:.96)*p);
+   for(const [n,d] of texts){
+    const k=back?amount:clamp((t-d)/175);
+    n.style.opacity=k;n.style.transform='translate(-50%,-50%) translateY('+((1-k)*9)+'px) scale('+(1-.12*(1-k)+.045*Math.sin(k*Math.PI))+')'
+   }
+   for(const a of items.slice(5)){
+    const dir=a.i===5?-1:1;
+    const normal=mode==='M';
+    const size=normal?a.pos.w:Math.min(W*.096,top*.102);
+    const x=normal?a.pos.x:loseX+dir*size*.59,y=normal?a.pos.y:loseY;
+    a.el.style.transform='translate3d('+(mix(a.pos.x,x,p)-a.pos.w/2)+'px,'+(mix(a.pos.y,y,p)-a.pos.h/2)+'px,0) rotate('+dir*p*(normal?0:5)+'deg) scale('+mix(1,size/a.pos.w,p)+')';
+    a.el.style.filter='brightness('+(1-p*.12)+')';
+   }
+  }
+  return {layout,update,get width(){return width},get mid(){return mid},restore(){old.forEach(([n,css])=>n.style.cssText=css);panel.innerHTML=contents[0];banner.innerHTML=contents[1]}}
+ }
+ const show=presentation();show.layout();
+ let queued=null;
+ const hold=()=>Math.max(1050,o.travel+4*o.stagger+o.settle+160);
  const end=()=>hold()+o.read;
  function sound(i){
   if(!L.sound)return;
@@ -139,14 +224,13 @@ function makeScene(pot,r){
   note(f,f*.99,.19,.045*o.pitch/100);
  }
  function draw(t,back=false){
-  const lift=mode==='B',fan=mode==='E',focus=mode==='F',claim=mode==='D';
-  const w=Math.min(W*(fan?.215:.172)*o.size/100,W*.26);
-  const gap=Math.min((W-w-(fan||focus?Math.max(44,w*.54):32))/4,w*(fan?.74:1.025)*o.spread/100);
-  const mid=claim?(lost?Math.min(board.y,opp.y+opp.h*.65+w*.7):Math.min(Ht*.62,board.y+Ht*.16)):focus?board.y+12:board.y;
+  const lift=false,fan=mode==='S',focus=false,claim=false;
+  const w=show.width,mid=show.mid;
+  const gap=Math.min((W-w-44)/4,w*(fan?.956:1.06));
   const amount=back?1-clamp(t/o.home):clamp(t/270);
-  shade.style.opacity=amount*o.dim/100;
+  show.update(t,back,amount);shade.style.opacity=amount*o.dim/100;
   for(const [n] of others)n.style.filter='brightness('+(1-amount*o.fade/100)+')';
-  for(const a of items){
+  for(const a of items.slice(0,5)){
    const {el,pos,i}=a,j=i-2;
    const group=o.group&&[1,6,7].includes(pot.cat)&&i>=({1:2,6:3,7:4}[pot.cat]);
    const delay=i*o.stagger+(group?95:0);
@@ -156,12 +240,13 @@ function makeScene(pot,r){
    const bump=back?0:Math.sin(clamp(land/o.settle)*Math.PI*2)*Math.exp(-3*clamp(land/o.settle));
    const wave=back?0:Math.sin(Math.PI*clamp((t-hold()+210-i*18)/190));
    const main=pot.cat===4||!group;
+   const river=ordered[i]===game.board[4]||ordered[i].rank===game.board[4].rank&&ordered[i].suit===game.board[4].suit;
    const angle=(fan||focus?j*o.fan:claim?j*2:lift?(i%2?2:-2):0);
    const x=lift?pos.x:W/2+j*gap+(group?5:0);
    const y=lift?pos.y-o.lift:mid+(fan||focus?j*j*o.fan*.74:0)+(group?7:0);
-   const scale=mix(1,lift?1+o.size/650:w/pos.w,p)*(1+arc*.075+bump*o.impact/220+wave*(main?.065:.016));
+   const scale=mix(1,lift?1+o.size/650:w/pos.w,p)*(1+arc*.075+bump*o.impact/220+wave*(river?.126:main?.052:.016));
    const cx=mix(pos.x,x,p)+arc*(i%2?1:-1)*o.arc*.19+dx;
-   const cy=mix(pos.y,y,p)-arc*o.arc*(back?.4:1)+bump*o.over-wave*(main?o.lift*.33:1)+dy;
+   const cy=mix(pos.y,y,p)-arc*o.arc*(back?.4:1)+bump*o.over-wave*(river?o.lift*.74:main?o.lift*.28:1)+dy;
    const rot=angle*p+arc*(i%2?1:-1)*o.turn+bump*o.turn*.3;
    el.style.transform='translate3d('+(cx-pos.w/2)+'px,'+(cy-pos.h/2)+'px,0) rotate('+rot+'deg) scale('+scale+')';
    el.style.filter='drop-shadow(0 '+((p+arc)*o.shadow/scale)+'px 3px rgba(0,0,0,.43))';
@@ -169,7 +254,7 @@ function makeScene(pot,r){
   }
  }
  function restore(){
-  closed=true;
+  closed=true;show.restore();
   for(const {el,stand,styles} of items){
    for(const [n,css] of styles)n.style.cssText=css;
    stand.replaceWith(el)
@@ -179,7 +264,7 @@ function makeScene(pot,r){
  async function play(gate){
   const paid=gate().then(()=>{clicked=true;L.paused=false});
   const restart=()=>{L.acted=false;time=0;prev=0;items.forEach(a=>a.landed=false);L.paused=false};
-  L.scene={restart,seek:v=>{L.paused=true;time=v*hold();L.drawn=false;draw(time)},change:m=>{mode=m;o=L.opts;restart()}};
+  L.scene={restart,seek:v=>{L.paused=true;time=v*hold();L.drawn=false;draw(time)},change:m=>{queued=m;L.paused=false}};
   layer.onpointerdown=e=>{
    if(o.action!=='Touch'||returning||time<hold())return;
    layer.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];tick(300)
@@ -197,10 +282,13 @@ function makeScene(pot,r){
      if(returning||time<=hold()+70||drag||Math.abs(dx)+Math.abs(dy)>.02||!L.drawn){draw(time,returning);L.drawn=time>=hold()}
      if(!returning){
       parent.progress(clamp(time/hold()));
-      if(time>=hold()&&!L.acted){L.acted=true;if(o.react){face(r,lost?'smug1':'shocked1');beat(seatEls[r.id].root,[{translate:'0 0'},{translate:lost?'0 5px':'0 -7px'},{translate:'0 0'}],340)}}
-      if(!clicked&&time>end()&&(o.action==='Auto'||L.loop))key.click();
-      if(clicked&&time>=hold()){returning=true;time=0;L.scene=null}
-     }else if(time>=o.home+70){resolve();return}
+      if(time>=hold()&&!L.acted){L.acted=true;latch(.62);if(o.react){face(r,lost?'smug1':'shocked1');beat(seatEls[r.id].avatar,[{rotate:'0deg'},{rotate:lost?'6deg':'-8deg'},{rotate:'0deg'}],300)}}
+      if(!clicked&&!queued&&time>end()&&(o.action==='Auto'||L.loop))key.click();
+      if((clicked||queued)&&time>=hold()){returning=true;time=0;if(clicked)L.scene=null}
+      }else if(time>=o.home+70){
+       if(queued&&!clicked){mode=queued;queued=null;o=L.opts;show.layout();returning=false;restart()}
+       else{resolve();return}
+     }
      requestAnimationFrame(frame)
     }catch(err){reject(err)}
    }

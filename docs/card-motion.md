@@ -3,4 +3,6 @@ Acceptance: production A and five isolated treatments. Pair, straight, full hous
 
 Private phone preview https://poker-faces-motion-714r3.thomsharp.chatgpt.site
 
-Build with node validation/tools/build-card-motion.cjs /tmp/card-motion/dist and serve that directory. Run node validation/card-motion-checks.cjs for the 48 simulated combinations. Timeline controls apply to the card sequence only.
+Build with node validation/tools/build-card-motion.cjs /tmp/card-motion/dist and serve that directory. Run node validation/card-motion-checks.cjs for the 32 simulated combinations including the production control.
+
+Round 4 checks: Stage, Duel and Machine must each identify the winner, both hands, pot and net. Four fixtures in both directions. Preserve original seat and card positions after collection. Curated controls only. No live changes.

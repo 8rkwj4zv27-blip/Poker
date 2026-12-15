@@ -11,7 +11,7 @@ async function test(mode,hand,kind){
  const pres=fs.readFileSync('js/06-presentation.js','utf8');
  const render=pres.slice(pres.indexOf('function render(){'),pres.indexOf('\n}',pres.indexOf('function render(){'))+2);
  c.CoinTable.shownPot=c.CoinTable.potCoins=()=>0;
- c.makeSeat=p=>({root:el(),chips:el(),cardsContainer:el(),actionSlot:p.isHuman?null:el()});
+ c.makeSeat=p=>({root:el(),chips:el(),cardsContainer:Object.assign(el(),{children:[card(),card()]}),actionSlot:p.isHuman?null:el()});
  vm.runInContext('initSeats=()=>{for(const p of game.players)seatEls[p.id]=makeSeat(p)};'+render,c,{filename:'06-presentation-render.js'});
  c.window.removeEventListener=noop;c.window.addEventListener=(e,f)=>{if(e==='load')c.run=f};
  c.performance.now=()=>5000;c.motionOff=()=>true;c.coinTableOn=()=>true;c.sleep=c.pacedSleep=async()=>{};
@@ -19,7 +19,7 @@ async function test(mode,hand,kind){
 
  let clock=5000,restored=0;
  const card=()=>Object.assign(el(),{cloneNode:card,replaceWith:()=>restored++,getBoundingClientRect:()=>({left:60,top:120,width:40,height:60})});
- c.document.body.append=noop;c.document.createElement=card;c.parent.progress=noop;
+ c.document.querySelector=()=>null;c.document.body.append=noop;c.document.createElement=card;c.parent.progress=noop;
  Object.assign(c,{showdownRailSource:card,getComputedStyle:()=>({getPropertyValue:()=>''}),innerWidth:430,innerHeight:828,requestAnimationFrame:fn=>queueMicrotask(()=>fn(clock+=16))});
  c.waitForAwardPot=async()=>{};
  for(const p of ['showdown','card-motion'])vm.runInContext(fs.readFileSync('js/'+p+'.js','utf8'),c,{filename:p});
@@ -28,6 +28,6 @@ async function test(mode,hand,kind){
  if(L.error)throw Error(L.error);
  assert.deepEqual(L.result,hand===2?[1600,0,0,true]:[0,1600,0,false]);
  assert.equal(vm.runInContext('evaluate7WithCards([...game.players['+(hand===2?0:2)+'].hand,...game.board]).result.cat',c),[1,4,6,7][kind]);
- if(mode!=='A')assert.equal(restored,10)
+ if(mode!=='A')assert.equal(restored,14)
 }
-(async()=>{for(let m of 'ABCDEF')for(let h of [2,3])for(let i=0;i<4;i++)await test(m,h,i);console.log('48 passed')})().catch(e=>{console.error(e);process.exit(1)})
+(async()=>{for(let m of 'ASDM')for(let h of [2,3])for(let i=0;i<4;i++)await test(m,h,i);console.log('32 passed')})().catch(e=>{console.error(e);process.exit(1)})
