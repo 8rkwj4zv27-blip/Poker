@@ -1,0 +1,87 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker Faces · Card motion</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}body{background:#170d12;color:#fff0cf;margin:0;font:500 16px 'Pixelify Sans',monospace;overflow:hidden}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:460px;margin:auto;display:flex;flex-direction:column}iframe{border:0;width:100%;flex:1;height:0}nav,footer,.row{display:flex;gap:4px;padding:4px;background:#301824}button,select{font:inherit;background:#522839;color:inherit;border:1px solid #986053;border-bottom:3px solid #240d18;border-radius:4px;min-height:44px;flex:1;min-width:0;touch-action:manipulation;cursor:pointer}button:active{translate:0 2px}.on,#go,button[aria-pressed=true]{background:#ffc762;color:#331820;border-color:#ffd982 #d49949 #874728}
+#pick{flex:2.2}#menu{color:#ffda86}dialog{width:min(100%,460px);max-height:87dvh;inset:auto 0 env(safe-area-inset-bottom);margin:0 auto;background:#351823;color:inherit;padding:0;border:2px solid #936147;border-radius:10px 10px 0 0}dialog::backdrop{background:#10090c77}header,footer{position:sticky;z-index:2;background:#351823;display:flex;align-items:center;justify-content:space-between;padding:10px;top:0}footer{bottom:0;top:auto}header button{max-width:48px}h1,summary,small{font:10px/1.7 'Press Start 2P',monospace;color:#ffd17d;letter-spacing:.3px}h1{font-size:13px;margin:0}article{padding:0 12px}section{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}section button{text-align:left;padding-left:10px}p{margin:6px 0 11px;line-height:1.25}summary{cursor:pointer;padding:15px 0;border-top:1px solid #673747}label{display:flex;align-items:center;min-height:44px;gap:6px}input{accent-color:#ffca66;flex:1;min-width:50px;height:34px}output{text-align:right;color:#ffd17d;width:38px}#message{position:absolute;top:55px;text-align:center;width:100%;background:#240d18;pointer-events:none}#strip{display:none}#strip.active{display:flex}#strip button{max-width:64px}textarea{width:100%;background:#21111a;color:#ffda86;height:58px}#go{flex:2}
+</style>
+<main><nav><select id=pick aria-label=Treatment></select><button id=again>Replay</button><button id=audio>Sound</button><button id=menu>TUNE</button></nav>
+<div id=strip class=row><button id=pause>Pause</button><input aria-label="Card timeline" type=range id=seek min=0 max=1000><button id=fly>Cards</button><button id=speed>1×</button></div>
+<iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main>
+<dialog><header><div><small>POKER FACES / 03</small><h1>Card choreography</h1></div><button id=close aria-label=Close>×</button></header>
+<article><section id=modes></section><p id=hint></p>
+<div class=row><select id=kind aria-label=Hand><option>One pair</option><option>Straight</option><option selected>Full house</option><option>Four of a kind</option></select><select id=winner aria-label=Winner><option>You win</option><option>Rival wins</option></select></div>
+<div class=row><select id=action aria-label=Collection><option>Press</option><option>Auto</option><option>Touch</option></select><button id=loop>Loop</button><button id=tools>Timeline</button></div>
+<p id=help></p><div id=sliders></div>
+<details><summary>Save &amp; share</summary><div class=row><button id=save>Save</button><button id=load>Load</button><button id=copy>Copy</button></div><textarea id=config aria-label="Motion settings"></textarea><button id=apply style="width:100%">Apply pasted settings</button><p id=status></p></details></article>
+<footer><button id=reset>Reset</button><button id=go>Play hand</button></footer></dialog>
+<script>
+const $=s=>document.querySelector(s),sheet=$('dialog'),frame=$('iframe');
+const names=['Production','Lift','Assembly','Claim','Fan','Showdown'],letters='ABCDEF';
+const tips=['Original v0.71.4-dev sequence. Animation adjustments apply to B–F.','Five cards rise above their own positions.','The winning five gather in rank groups on the felt.','The winning hand travels towards its owner.','A staggered arc opens into a fan.','The table falls into shadow. Watch the rival and the winning five.'];
+const groups={
+ 'Flight':{lift:[18,0,42],size:[100,72,145],travel:[475,180,950],stagger:[68,0,170],snap:[38,0,100],arc:[42,0,104],turn:[11,0,35]},
+ 'Landing':{over:[10,0,38],settle:[200,80,460],impact:[38,0,100],spread:[100,58,120],fan:[7,0,15],shadow:[8,0,22],group:[1,0,1]},
+ 'Focus & timing':{dim:[24,0,95],dash:[55,0,100],fade:[54,0,90],react:[1,0,1],read:[860,100,3400],home:[330,140,890]},
+ 'Sound layers':{paper:[70,0,100],hit:[65,0,100],pitch:[52,0,100]}};
+const labels={size:'Card size',travel:'Flight ms',turn:'Rotation',over:'Overshoot',settle:'Settle ms',group:'Group ranks',dim:'Table dim',dash:'Dashboard dim',fade:'Unused cards',react:'Reactions',read:'Auto hold ms',home:'Return ms',hit:'Contact',paper:'Flick',pitch:'Notes'};
+let mode='F',sound=true,rate=1,loop=false,timeline=true,context,started=false,serial=0;
+const fields=Object.assign({},...Object.values(groups)),fresh=m=>({...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[0]])),...({B:{dim:8,travel:285,arc:10,turn:4,stagger:46},D:{size:84,arc:64},E:{size:106,dim:41,fan:9},F:{dim:81,dash:62,fan:4,travel:555,stagger:84,arc:66}}[m]||{}),action:'Press'});
+const presets=Object.fromEntries([...letters].map(m=>[m,fresh(m)]));
+names.forEach((n,i)=>{let m=letters[i];$('#pick').add(new Option(m+' · '+n,m));const b=document.createElement('button');b.textContent=m+'  '+n;b.onclick=()=>{mode=m;paint()};$('#modes').append(b)});
+for(const [title,options] of Object.entries(groups)){
+ const d=document.createElement('details');d.innerHTML='<summary>'+title+'</summary>';
+ for(const [k,[v,min,max]] of Object.entries(options)){
+  const l=document.createElement('label');l.innerHTML=(labels[k]||k[0].toUpperCase()+k.slice(1))+'<input type=range min='+min+' max='+max+' id=x'+k+'><output></output>';
+  const input=l.querySelector('input');input.oninput=()=>{presets[mode][k]=+input.value;l.lastChild.value=input.value};d.append(l)
+ }
+ $('#sliders').append(d)
+}
+function paint(){
+ $('#pick').value=mode;$('#hint').textContent=tips[letters.indexOf(mode)];
+ [...$('#modes').children].forEach((b,i)=>b.classList.toggle('on',letters[i]===mode));
+ for(const k in fields){const el=$('#x'+k);el.value=el.nextSibling.value=presets[mode][k]}
+ $('#action').value=presets[mode].action;
+ $('#help').textContent=mode==='A'?'Use the production award key.':loop?'Loops the entire hand automatically.':({Touch:'Tap the winning cards or sweep down to collect. Award Pot also works.',Auto:'Returns the cards automatically after the hold.',Press:'Use Award Pot to return the cards and pay the winner.'})[presets[mode].action];
+ if(!started||!sheet.open)$('#strip').classList.toggle('active',timeline&&mode!=='A');
+ for(const [id,on] of [['tools',timeline],['loop',loop],['audio',sound]])$('#'+id).setAttribute('aria-pressed',on);
+ $('#audio').textContent=sound?'Sound':'Muted';
+ $('#go').textContent=lab.scene&&mode!=='A'&&lab.hand===hand()&&lab.kind===kind()?'Play cards':'Play hand'
+}
+const kind=()=>$('#kind').selectedIndex,hand=()=>2+$('#winner').selectedIndex;
+window.lab={preview:true,hand:2,kind:2,mode:'A',sound:false};
+function progress(t){$('#seek').value=t*1000;$('#pause').textContent=lab.paused?'Play':'Pause'}
+function play(){
+ sheet.close();started=true;try{context?.close();context=new (window.AudioContext||window.webkitAudioContext)();const resume=context.resume.bind(context);context.resume=()=>sound?resume():Promise.resolve();if(sound)context.resume();else context.suspend()}catch{context=null}
+ window.lab={mode,hand:hand(),kind:kind(),sound,rate,loop,context,opts:presets[mode]};
+ $('#message').textContent='Dealing…';progress(0);paint();frame.src='game.html?take='+ ++serial
+}
+function apply(){
+ if(lab.scene&&timeline===$('#strip').classList.contains('active')&&mode!=='A'&&lab.kind===kind()&&lab.hand===hand()){
+  sheet.close();lab.mode=mode;lab.loop=loop;lab.opts=presets[mode];lab.scene.change(mode);paint()
+ }else play()
+}
+$('#go').onclick=apply;$('#again').onclick=play;$('#pick').onchange=e=>{mode=e.target.value;apply()};
+$('#kind').onchange=$('#winner').onchange=paint;
+$('#menu').onclick=()=>{mode=lab.mode;lab.paused=true;paint();sheet.showModal()};
+$('#close').onclick=()=>{if(!started)return play();sheet.close();lab.paused=false;mode=lab.mode;paint()};
+sheet.oncancel=e=>{e.preventDefault();$('#close').click()};
+$('#pause').onclick=()=>{lab.paused=!lab.paused;$('#pause').textContent=lab.paused?'Play':'Pause'};
+$('#seek').oninput=e=>lab.scene?.seek(e.target.value/1000);
+$('#fly').onclick=()=>lab.scene?lab.scene.restart():play();
+$('#speed').onclick=e=>{rate=lab.rate=rate===1?.5:rate===.5?.25:1;e.target.textContent=rate+'×'};
+$('#audio').onclick=()=>{sound=!sound;lab.mute?.(sound);if(sound)context?.resume();else context?.suspend();paint()};
+$('#tools').onclick=()=>{timeline=!timeline;paint()};$('#loop').onclick=()=>{loop=!loop;paint()};
+$('#action').onchange=e=>{presets[mode].action=e.target.value;paint()};
+$('#reset').onclick=()=>{Object.assign(presets[mode],fresh(mode));paint()};
+const config=()=>JSON.stringify({mode,kind:kind(),hand:hand(),opts:presets[mode]});
+function read(str){try{
+ const v=JSON.parse(str);if(![...letters].includes(v.mode)||![2,3].includes(v.hand)||![0,1,2,3].includes(v.kind)||!['Press','Touch','Auto'].includes(v.opts.action))throw Error();
+ for(const [k,[,min,max]] of Object.entries(fields))if(!Number.isFinite(v.opts[k])||v.opts[k]<min||v.opts[k]>max)throw Error();
+ mode=v.mode;Object.assign(presets[mode],v.opts);$('#kind').selectedIndex=v.kind;$('#winner').selectedIndex=v.hand-2;paint();$('#status').textContent='Loaded'
+}catch{$('#status').textContent='No valid settings found'}}
+$('#save').onclick=()=>{try{localStorage.setItem('wh3',config());$('#status').textContent='Saved on this device'}catch{$('#status').textContent='Use Copy instead'}};
+$('#load').onclick=()=>read(localStorage.getItem('wh3'));$('#apply').onclick=()=>read($('#config').value);
+$('#copy').onclick=async()=>{const el=$('#config');el.value=config();el.select();try{await navigator.clipboard.writeText(el.value);$('#status').textContent='Copied'}catch{$('#status').textContent='Select the text and copy'}};
+setInterval(()=>{if(lab.loop&&lab.done&&!sheet.open)play()},600);
+frame.src='game.html';paint();sheet.showModal();
+</script></html>
