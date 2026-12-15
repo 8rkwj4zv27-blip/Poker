@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#0c1111;color:#fff3d1;font:16px system-ui;overflow:hidden;overscroll-behavior:none}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:430px;margin:auto;display:flex;flex-direction:column;background:#12201c;box-shadow:0 0 55px #0009}nav{display:flex;padding:4px;gap:3px;background:#101916;border-bottom:2px solid #080f0d}button{font:700 13px system-ui;border:1px solid #466257;border-bottom:3px solid #07110d;background:#243b33;color:#fff3d1;min-height:44px;cursor:pointer;border-radius:5px;touch-action:manipulation}button:active{translate:0 2px}button[aria-pressed=true],#go{color:#20190c;background:#efbb4e;border-color:#ffd786 #bf8639 #825321}nav button{flex:1;min-width:44px}#menu{flex:2.2}#again{flex:1.65}#audio{flex:1.6}iframe{width:100%;border:none;flex:1;min-height:0;height:0;background:#102019}dialog{position:absolute;inset:auto 0 0;width:100%;max-width:430px;max-height:95%;margin:0 auto;padding:20px 18px max(18px,env(safe-area-inset-bottom));border:2px solid #496252;border-radius:15px 15px 0 0;background:#14231e;color:inherit;box-shadow:0 -10px 36px #0006}dialog::backdrop{background:#040a08aa}h1{font:700 27px Georgia;margin:5px 0 17px}small,label{display:block;color:#d3b579;font:700 11px monospace;letter-spacing:1.5px}section{display:grid;gap:6px;margin:8px 0 14px;grid-template-columns:1fr 1fr}#mix{grid-template-columns:repeat(3,1fr);margin-bottom:8px}#mix button{padding:7px 2px}b{display:block;font:700 17px monospace}p{margin:0 0 14px;font-size:14px;line-height:1.4;color:#cfddd4;min-height:40px}footer{display:flex;gap:8px}#go{flex:1;font-size:16px}#quiet{width:95px}#close{position:absolute;right:12px;top:12px;width:44px;font-size:19px}#message{position:absolute;top:60px;text-align:center;width:100%;color:#efbb4e;pointer-events:none;font-size:12px} @media(min-height:960px){main{height:944px}dialog{bottom:calc((100% - 944px)/2)}} 
 </style>
 <main><nav aria-label="Quick comparison"><button id=menu>Hands ▾</button><button data-t=A aria-label="Current">A</button><button data-t=B aria-label="Precision">B</button><button data-t=C aria-label="Mechanical">C</button><button id=again>↻ Replay</button><button id=audio>Sound</button></nav><iframe title="Poker Faces table" allow="autoplay"></iframe><div id=message role=status></div></main>
-<dialog><button id=close aria-label="Close" hidden>×</button><small>POKER FACES &nbsp; / &nbsp; v0.71.4-dev</small><h1>The Winning Hand</h1><label>01 &nbsp; TREATMENT</label><section id=mix><button data-t=A><b>A</b>Current</button><button data-t=B><b>B</b>Precision</button><button data-t=C><b>C</b>Mechanical</button></section><p id=desc></p><label>02 &nbsp; HAND</label><section><button data-h=0>Small pot</button><button data-h=1>Showdown win</button><button data-h=2>All-in knockout</button><button data-h=3>All-in defeat</button></section><footer><button id=quiet></button><button id=go>Play hand ▶</button></footer></dialog>
+<dialog><button id=close aria-label="Close" hidden>×</button><small>POKER FACES &nbsp; / &nbsp; v0.71.4-dev · R1.1</small><h1>The Winning Hand</h1><label>01 &nbsp; TREATMENT</label><section id=mix><button data-t=A><b>A</b>Current</button><button data-t=B><b>B</b>Precision</button><button data-t=C><b>C</b>Mechanical</button></section><p id=desc></p><label>02 &nbsp; HAND</label><section><button data-h=0>Small pot</button><button data-h=1>Showdown win</button><button data-h=2>All-in knockout</button><button data-h=3>All-in defeat</button></section><footer><button id=quiet></button><button id=go>Play hand ▶</button></footer></dialog>
 <script>
 const $=s=>document.querySelector(s),sheet=$('dialog'), frame=$('iframe');
 const descriptions=['The live award sequence. Press the console key to pay the pot.','Cards stay on the felt. Small pots bank automatically. Tap to collect a showdown win.','Watch the rival. Press to load the mechanism and release to bank. Hold for a bigger knockout.'];
@@ -11,6 +11,7 @@ let mode='A',hand=1,sound=true,started=false;
 const paths=/*ASSETS*/{};
 const source=/*SOURCE*/"";
 const gameHTML=source.replace(/assets\/[\w./-]+\.(?:png|jpg)/gi,k=>paths[k]||k);
+let replayNumber=0;
 let current,context;
 function paint(){
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===mode));
@@ -30,7 +31,7 @@ function play(){
  context=null;try{if(AC){context=new AC();const resume=context.resume.bind(context);context.resume=()=>sound?resume():Promise.resolve();if(sound)context.resume();else context.suspend()}}catch{}
  current=window.lab={hand,mode,sound,context,done:false};
  $('#message').textContent='Setting the table…';paint();
- frame.srcdoc=gameHTML;
+ frame.srcdoc=gameHTML+'<!-- replay '+(++replayNumber)+' -->';
 }
 function openMenu(){paint();sheet.showModal();$('#go').focus({preventScroll:true})}
 $('#menu').onclick=openMenu;$('#again').onclick=$('#go').onclick=play;

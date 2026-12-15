@@ -100,6 +100,9 @@ function treatment(r){
    beat(id('hud-left'),[{filter:'brightness(1.6)'},{filter:'brightness(1)'}],C?370:170);
  };
 }
+function stageAction(p,type,amount=0){
+ p.streetAction={type,label:actionLabel(type,p,amount),amount};
+}
 async function run(){
  if(!BUILD_VERSION.includes('0.71.4-dev'))throw Error('Unexpected build');
  L.version=BUILD_VERSION;
@@ -119,7 +122,7 @@ async function run(){
  g.players.forEach((p,i)=>{
    p.chips=p===r&&big?stake:start;
    Object.assign(p,{_handStartChips:p.chips,inHand:true,folded:i!==0&&p!==r,_holeRevealed:[true,true],acted:true,allIn:false,totalBetHand:0,betThisRound:0});
-   if(p.folded)p.streetAction={type:'fold'};
+   if(p.folded)stageAction(p,'fold');
  });
  me.hand=cards(lost?'A♣ A♦':big?'K♠ K♦':'A♣ Q♥');
  r.hand=cards(lost?'K♠ K♦':big?'A♣ A♦':'J♣ J♦');
@@ -138,12 +141,12 @@ async function run(){
  const amounts=H?[stake,stake]:[40,20];
  const bets=[me,r].map((p,i)=>{
    const a=amounts[i];p.chips-=a;p.totalBetHand=p.betThisRound=a;g.pot+=a;p.allIn=!p.chips;
-   p.streetAction={type:p.allIn?'allin':i?'call':'raise',amount:a};
+   stageAction(p,p.allIn?'allin':i?'call':'raise',a);
    return CoinTable.bet(p,a,p.allIn);
  });
  render();await Promise.all(bets);await wait(140);
  if(!H){
-   r.folded=true;r.streetAction={type:'fold'};g.phase='foldwin';render();await handleFoldWin();
+   r.folded=true;stageAction(r,'fold');g.phase='foldwin';render();await handleFoldWin();
  }else{
    if(big){await advancePhase();render()}
    g.phase='showdown';await handleShowdown();

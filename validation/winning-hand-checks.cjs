@@ -6,7 +6,13 @@ async function test(mode,hand){
  const elements={};c.document.getElementById=k=>elements[k]??=el();c.document.createElement=el;c.document.readyState='loading';
  Object.assign(c,{parent:{lab:L,document:c.document},TableIntro:{uninstall:noop},Event:class{},CoinTable:{bet:noop,layout:noop,restyleBank:noop,payout:noop,sweep:noop},seatEls:{},SHOWDOWN_RAIL_TIMING:{readableHoldMs:1050},setTimeout:fn=>queueMicrotask(fn)});
  c.window.CoinWorld=c.CoinWorld={tray:noop,zones:{pot:{list:[]}},OPT:{},sfx:noop};
- for(let k of 'initSeats cardClass updateJackpot applyRunTheme updateArcadeHUD clearAllCardDOM hideResultCard resetPile bankPile hideHudResultConsole hideReview clearHumanReadouts closeRaisePanel render paintBanner paintCRT showAwardConsole hideAwardConsole showHudResultConsole waitForAwardPot presentShowdownRail showShowdownRailResult clearShowdownRailPresentation freezeSeatStack turnCard swapFace celebrateWinnerSeat highlightWinningCards maybeTableTalk resetShowdownRailPresentation paintPotValue'.split(' '))c[k]=noop;
+ for(let k of 'initSeats cardClass updateJackpot applyRunTheme updateArcadeHUD clearAllCardDOM hideResultCard resetPile bankPile hideHudResultConsole hideReview clearHumanReadouts closeRaisePanel renderBank updateInvestedReel updateSeatReels syncCardRow updateHandInstrument updateActionControls renderHandLimit renderPot paintBanner paintCRT showAwardConsole hideAwardConsole showHudResultConsole waitForAwardPot presentShowdownRail showShowdownRailResult clearShowdownRailPresentation freezeSeatStack turnCard swapFace celebrateWinnerSeat highlightWinningCards maybeTableTalk resetShowdownRailPresentation paintPotValue'.split(' '))c[k]=noop;
+ // Run the production renderer with seat action slots. Missing display labels must fail here.
+ const pres=fs.readFileSync('js/06-presentation.js','utf8');
+ const render=pres.slice(pres.indexOf('function render(){'),pres.indexOf('\n}',pres.indexOf('function render(){'))+2);
+ c.CoinTable.shownPot=c.CoinTable.potCoins=()=>0;
+ c.makeSeat=p=>({root:el(),chips:el(),cardsContainer:el(),actionSlot:p.isHuman?null:el()});
+ vm.runInContext('initSeats=()=>{for(const p of game.players)seatEls[p.id]=makeSeat(p)};'+render,c,{filename:'06-presentation-render.js'});
  c.window.removeEventListener=noop;c.window.addEventListener=(e,f)=>{if(e==='load')c.run=f};
  c.performance.now=()=>5000;c.motionOff=()=>true;c.coinTableOn=()=>true;c.sleep=c.pacedSleep=async()=>{};
  vm.runInContext('function runShowdownAwardSequence(){};function dealCommunity(){game.board.push(game.deck.pop())};function finishHand(outcome){return resolveEliminations(game,outcome)};function arrangeHandForDisplay(c,cards){return cards};function cardInner(){return ""};function splitHandText(){return {category:""}}',c);
