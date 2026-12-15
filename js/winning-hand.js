@@ -19,86 +19,34 @@ function latch(power=1){
 }
 function tick(hz){note(hz,hz*.97,.105,.055);note(hz*2.04,hz*1.96,.048,.017)}
 function treatment(r){
- const order=Showdown.ORDER;
- if(typeof Knockout!=='undefined')Object.assign(Knockout.order,B?
-  {len:'short',build:'0',stamp:'0',blam:'0',socket:'static',trail:'0',sparks:'0',gopace:'quick',hit:'0',lights:'crt'}:
-  {spot:'soft',build:'count',stamp:'big',react:'flinch',socket:'smoke',lights:'crt',gopace:'quick'});
- if(C&&big&&!lost){
-   // Seven audible detents under the thumb, cut off on release.
-   let ratchet;
-   const stop=()=>clearInterval(ratchet);
-   key.addEventListener('pointerdown',()=>{
-     if(key.disabled||!key.classList.contains('sd-hold'))return;
-     stop();latch(.75);let i=0;
-     ratchet=setInterval(()=>{tick(285+51*i);if(++i===7)stop()},100);
-   });
-   ['pointerup','pointercancel','blur'].forEach(k=>window.addEventListener(k,stop,true));
- }
- Object.assign(order,B?{lock:'0',verdict:'stamp',river:'0',tiers:'off',opp:'0',callout:'0',loss:'0'}:
- {river:'peek',verdict:'rail',csparks:'0',ctime:'710',csteps:'7',cfinish:'clack',csettle:'180',crattle:'shiver'});
- settings.sdSmash=C?'monster':'off';settings.sdPickup='ripple';settings.sdForce='big';settings.sdBounce='few';
- settings.sdAwardPot='always';
- const pace=pacedSleep;
- pacedSleep=ms=>pace(Math.round(ms*(B?.42:.76)));
- const oldSleep=sleep;
- sleep=ms=>oldSleep(ms===SHOWDOWN_RAIL_TIMING.readableHoldMs?(B?70:270):ms);
- const originalSting=Sound.resultSting;
- Sound.resultSting=which=>{
-   if(lost){note(206,92,.24,.065);return}
-   if(B){tick(660);if(H)note(990,980,.14,.043,.055)}
-   else if(big)originalSting.call(Sound,which);else latch(.62);
- };
+ const stage=winningStage({C,r,face,tick,latch,note,wait});
+ Object.assign(Showdown.ORDER,{lock:'0',verdict:'rail',river:'0',tiers:'off',opp:'0',callout:'0',runout:'silent',order:'clockwise'});
+ if(typeof Knockout!=='undefined')Object.assign(Knockout.order,C?
+   {spot:'soft',build:'count',stamp:'big',react:'flinch',socket:'smoke',lights:'crt',gopace:'quick'}:
+   {len:'short',build:'0',socket:'static',trail:'0',gopace:'quick'});
+ settings.sdSmash='off';settings.sdAwardPot='always';settings.sdWinChance=false;
+ const pace=pacedSleep,old=sleep;
+ pacedSleep=ms=>pace(Math.round(ms*.48));
+ sleep=ms=>old(ms===SHOWDOWN_RAIL_TIMING.readableHoldMs?0:ms);
+ Sound.resultSting=()=>{};
  const turn=turnCard;
- turnCard=async function(el,down,card,small,kind){
-   const river=big&&el===id('board').lastElementChild&&game.board.length===5&&!down;
-   if(river&&C){face(r,lost?'worried1':'smug1');latch(.48)}
-   const result=await turn.apply(this,arguments);
-   if(river){face(r,lost?'gloating1':'shocked1');if(C){latch(1.1);beat(el,[{scale:'1.14'},{scale:'.96'},{scale:'1'}],265)}else tick(485)}
-   return result;
+ turnCard=async function(el,down){
+   const river=el===id('board').lastElementChild&&game.board.length===5&&!down;
+   if(river)face(r,'smug1');
+   const value=await turn.apply(this,arguments);
+   if(river){face(r,'shocked1');latch();beat(el,[{scale:'1.32'},{scale:'.96'},{scale:'1'}],260)}
+   return value;
  };
- const show=showHudResultConsole;
- showHudResultConsole=results=>{
-   show(results);
-   const label=id('hud-result').querySelector('.hr-label');
-   if(label)label.textContent=lost?'POT LOST':!H?'UNCONTESTED':'POT WON';
-   if(!big)face(r,H?'displeased1':'relieved1');
-   if(C&&H){latch(.8);beat(id('hud-result'),[{translate:'0 -9px'},{translate:'0 3px'},{translate:'0 0'}],200)}
+ presentShowdownRail=async()=>false;
+ showHudResultConsole=showAwardConsole=()=>{};
+ waitForAwardPot=()=>stage.show();
+ const payout=CoinTable.payout;
+ CoinTable.payout=async function(w,n,opts){
+  await payout.call(this,w,n,{...opts,fanfare:false,jackpot:C});
+  beat(id('hud-left'),[{filter:'brightness(1.9)'},{filter:'brightness(1)'}],320);
  };
- const showKey=showAwardConsole;
- showAwardConsole=label=>{
-   showKey(label);
-   if(!/^Award Pot/i.test(label))return;
-   const word=key.querySelector('.ak-word');
-   if(word)word.textContent=C&&big?'Hold to bank':H?'Bank pot':'Sweep';
-   if(!lost)key.setAttribute('aria-label',key.textContent);
- };
- const gate=waitForAwardPot;
- waitForAwardPot=async()=>{
-   if(lost||(B&&!H)){
-     hideAwardConsole();
-     await wait(lost?(B?900:1400):120);return;
-   }
-   if(B)return gate();
-   await new Promise(resolve=>{
-     let armed=false;
-     key.onpointerdown=e=>{armed=true;key.setPointerCapture(e.pointerId);key.classList.add('loaded');latch(.6)};
-     key.onpointercancel=()=>{armed=false;key.classList.remove('loaded')};
-     key.onclick=e=>{
-       if(e.detail&&!armed)return;
-       key.onclick=key.onpointerdown=key.onpointercancel=null;
-       key.classList.remove('loaded');latch(1.1);hideAwardConsole();resolve();
-     };
-   });
- };
- const pay=CoinTable.payout;
- CoinTable.payout=async(w,n,opts)=>{
-   if(C){latch();beat(id('hud-frame'),[{translate:'0 0'},{translate:'0 3px'},{translate:'0 0'}],145)}
-   await pay(w,n,{...opts,fanfare:false,jackpot:C&&big&&!lost});
-   if(lost){face(r,'smug1');note(146,128,.13,.05);return}
-   if(B)tick(880);
-   else{latch(.88);note(392,392,.23,.04,.06);note(587,587,.21,.03,.11)}
-   beat(id('hud-left'),[{filter:'brightness(1.6)'},{filter:'brightness(1)'}],C?370:170);
- };
+ const finish=finishHand;
+ finishHand=async function(outcome){await stage.end();return finish.call(this,outcome)};
 }
 function stageAction(p,type,amount=0){
  p.streetAction={type,label:actionLabel(type,p,amount),amount};
@@ -126,16 +74,17 @@ async function run(){
  });
  me.hand=cards(lost?'A♣ A♦':big?'K♠ K♦':'A♣ Q♥');
  r.hand=cards(lost?'K♠ K♦':big?'A♣ A♦':'J♣ J♦');
- g.board=big?cards('4♣ 8♥ 2♠ 9♦'):H?cards('Q♠ 8♥ 4♦ A♠ 2♥'):[];
+ g.board=big?cards('7♣ 7♥ 2♠ 9♦'):H?cards('Q♠ 8♥ 4♦ A♠ 2♥'):[];
  if(big)g.deck.push(...cards('K♥'));
  g.players.forEach(p=>{if(p.folded)p.hand=[g.deck.shift(),g.deck.shift()]});
  assignBlinds();g.positions=computePositions();
  id('actions-row').classList.remove('hidden');id('actions-row').classList.add('disabled');
- if(B||C)treatment(r);
+ 
  if(big)g.handActions=[{id:r.id,name:r.name,action:'allin',street:'turn',amount:stake},{id:me.id,name:me.name,action:'call',street:'turn',amount:stake}];
  render();CoinTable.layout();CoinTable.restyleBank();
  parent.document.getElementById('message').textContent='';
  if(L.preview)return;
+ if(B||C)treatment(r);
  setBanner(big?'All in · one card to come':H?'River · called':'Last to act');
  await wait(240);
  const amounts=H?[stake,stake]:[40,20];

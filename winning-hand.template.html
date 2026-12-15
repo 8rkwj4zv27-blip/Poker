@@ -1,13 +1,31 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name=theme-color content="#101917"><title>The Winning Hand · Poker Faces</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0c1111;color:#fff3d1;font:16px system-ui;overflow:hidden;overscroll-behavior:none}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:430px;margin:auto;display:flex;flex-direction:column;background:#12201c;box-shadow:0 0 55px #0009}nav{display:flex;padding:4px;gap:3px;background:#101916;border-bottom:2px solid #080f0d}button{font:700 13px system-ui;border:1px solid #466257;border-bottom:3px solid #07110d;background:#243b33;color:#fff3d1;min-height:44px;cursor:pointer;border-radius:5px;touch-action:manipulation}button:active{translate:0 2px}button[aria-pressed=true],#go{color:#20190c;background:#efbb4e;border-color:#ffd786 #bf8639 #825321}nav button{flex:1;min-width:44px}#menu{flex:2.2}#again{flex:1.65}#audio{flex:1.6}iframe{width:100%;border:none;flex:1;min-height:0;height:0;background:#102019}dialog{position:absolute;inset:auto 0 0;width:100%;max-width:430px;max-height:95%;margin:0 auto;padding:20px 18px max(18px,env(safe-area-inset-bottom));border:2px solid #496252;border-radius:15px 15px 0 0;background:#14231e;color:inherit;box-shadow:0 -10px 36px #0006}dialog::backdrop{background:#040a08aa}h1{font:700 27px Georgia;margin:5px 0 17px}small,label{display:block;color:#d3b579;font:700 11px monospace;letter-spacing:1.5px}section{display:grid;gap:6px;margin:8px 0 14px;grid-template-columns:1fr 1fr}#mix{grid-template-columns:repeat(3,1fr);margin-bottom:8px}#mix button{padding:7px 2px}b{display:block;font:700 17px monospace}p{margin:0 0 14px;font-size:14px;line-height:1.4;color:#cfddd4;min-height:40px}footer{display:flex;gap:8px}#go{flex:1;font-size:16px}#quiet{width:95px}#close{position:absolute;right:12px;top:12px;width:44px;font-size:19px}#message{position:absolute;top:60px;text-align:center;width:100%;color:#efbb4e;pointer-events:none;font-size:12px} @media(min-height:960px){main{height:944px}dialog{bottom:calc((100% - 944px)/2)}} 
+*{box-sizing:border-box}body{margin:0;color:#fff1cb;font:14px system-ui;background:repeating-linear-gradient(90deg,#180b14 0 3px,#1c0c16 3px 6px);overflow:hidden}
+main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:430px;max-height:944px;margin:auto;display:flex;flex-direction:column;box-shadow:0 0 48px #07010a}
+nav,footer{display:flex;gap:4px;padding:5px;background:#241220;border-bottom:2px solid #0a070e}
+button{border:1px solid #8e5360;border-bottom:4px solid #310d20;background:#562136;color:#fff3d1;font:bold 13px system-ui;min-width:44px;min-height:44px;cursor:pointer;border-radius:4px;touch-action:manipulation}
+button:active{translate:0 2px}button:focus-visible{outline:2px solid #fff}
+button[aria-pressed=true],#go{color:#281320;background:#ffc356;border-color:#ffdb87 #bf8639 #894621}
+nav button{flex:1}#menu,#again,#audio{flex:1.7;padding:0 2px}
+iframe{width:100%;border:0;flex:1;min-height:0;height:0;background:#102019}
+dialog{width:min(94%,396px);max-height:95%;padding:19px 15px 14px;color:inherit;background:linear-gradient(#5a182c,#2a1121);border:3px solid #edac50;box-shadow:inset 0 0 0 4px #30101c,0 6px #7c3e22,0 12px 0 4px #150815;border-radius:9px}
+dialog::backdrop{background:#0b030bb3}h1{font:900 33px Georgia;margin:10px 0 6px;text-shadow:0 3px #230719;letter-spacing:-1px}
+small,label{display:block;color:#ffca74;font:bold 11px monospace;letter-spacing:1.5px}
+section{display:grid;gap:6px;margin:17px 0 10px}
+section button{display:flex;align-items:center;text-align:left;font-size:16px;gap:13px;padding:6px 12px;background:#351321}
+b{font:900 16px monospace;border:1px solid currentColor;padding:4px 8px}
+em{margin-left:auto;font: bold 11px monospace;letter-spacing:1px}
+p{line-height:1.45;margin:6px 0 10px}#desc{min-height:42px;color:#ffe3af}footer{padding:6px}#go{flex:1;font-size:16px}#quiet{width:95px}#close{position:absolute;right:10px;top:10px;font-size:19px}
+#message{position:absolute;top:60px;text-align:center;width:100%;color:#efbb4e;pointer-events:none;font-size:12px}
 </style>
-<main><nav aria-label="Quick comparison"><button id=menu>Hands ▾</button><button data-t=A aria-label="Current">A</button><button data-t=B aria-label="Precision">B</button><button data-t=C aria-label="Mechanical">C</button><button id=again>↻ Replay</button><button id=audio>Sound</button></nav><iframe title="Poker Faces table" allow="autoplay"></iframe><div id=message role=status></div></main>
-<dialog><button id=close aria-label="Close" hidden>×</button><small>POKER FACES &nbsp; / &nbsp; v0.71.4-dev · R1.1</small><h1>The Winning Hand</h1><label>01 &nbsp; TREATMENT</label><section id=mix><button data-t=A><b>A</b>Current</button><button data-t=B><b>B</b>Precision</button><button data-t=C><b>C</b>Mechanical</button></section><p id=desc></p><label>02 &nbsp; HAND</label><section><button data-h=0>Small pot</button><button data-h=1>Showdown win</button><button data-h=2>All-in knockout</button><button data-h=3>All-in defeat</button></section><footer><button id=quiet></button><button id=go>Play hand ▶</button></footer></dialog>
+<main><nav aria-label="Quick comparison"><button id=menu>Lab ▾</button><button data-t=A aria-label="Production">A</button><button data-t=B aria-label="Card Show">B</button><button data-t=C aria-label="Jackpot">C</button><button id=again>↻ Replay</button><button id=audio>Sound</button></nav><iframe title="Poker Faces table" allow="autoplay"></iframe><div id=message role=status></div></main>
+<dialog><button id=close aria-label="Close" hidden>×</button><small>POKER FACES / LAB 02</small><h1>The Winning Hand</h1>
+<label>ALL IN &nbsp; · &nbsp; 1,600 IN THE POT</label><p>You have kings. They have aces.<br>One card left to save your seat.</p>
+<section><button data-t=A><b>A</b>Production<em>0.71.4</em></button><button data-t=B><b>B</b>The Card Show<em>♠ ♥ ♦</em></button><button data-t=C><b>C</b>The Jackpot<em>777</em></button></section><p id=desc></p><footer><button id=quiet></button><button id=go>Play hand ▶</button></footer></dialog>
 <script>
 const $=s=>document.querySelector(s),sheet=$('dialog'), frame=$('iframe');
-const descriptions=['The live award sequence. Press the console key to pay the pot.','Cards stay on the felt. Small pots bank automatically. Tap to collect a showdown win.','Watch the rival. Press to load the mechanism and release to bank. Hold for a bigger knockout.'];
-let mode='A',hand=1,sound=true,started=false;
+const descriptions=['The original showdown. Use the game’s own award key to collect.','Watch the five cards leave the table. Tap Collect to close the fan and bank the pot.','Hold the red key until the last click, then release. A quick tap works too.'];
+let mode='B',hand=2,sound=true,started=false;
 const paths=/*ASSETS*/{};
 const source=/*SOURCE*/"";
 const gameHTML=source.replace(/assets\/[\w./-]+\.(?:png|jpg)/gi,k=>paths[k]||k);
@@ -18,7 +36,7 @@ function paint(){
  document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===hand));
  $('#desc').textContent=descriptions['ABC'.indexOf(mode)];
  $('#quiet').textContent=$('#audio').textContent=sound?'Sound on':'Muted';
- $('#menu').textContent=['Small','Win','KO','Loss'][hand]+' ▾';
+ $('#menu').textContent='Lab'+' ▾';
 }
 function mute(){
  sound=!sound;paint();if(context){if(sound)context.resume();else context.suspend()}
@@ -41,7 +59,7 @@ sheet.oncancel=e=>{e.preventDefault();if(started)$('#close').click()};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{mode=b.dataset.t;paint();if(!sheet.open)play()});
 document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hand=+b.dataset.h;paint()});
 if(source){
- window.lab={hand:1,mode:'A',sound:false,preview:true};frame.srcdoc=gameHTML;
+ window.lab={hand:2,mode:'A',sound:false,preview:true};frame.srcdoc=gameHTML;
 }
 openMenu();
 </script></html>
