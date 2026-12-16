@@ -20,7 +20,7 @@
    once the result stage has the felt.
    ============================================================ */
 const EventClock = (() => {
-  const OBSTACLES = '.seat, .ec-square, .ct-tray, .dealer-station, #coach-station, .pot-area:not(.hidden)';
+  const OBSTACLES = '.seat, .ec-square, #board, #board .card, .ct-tray, .dealer-station, #coach-station, .pot-area:not(.hidden)';
   const MARGIN = 4, STEP = 6;
   const FRICTION = .035, BOUNCE = .55, MIN_FLICK = 320;
   let el = null, screenEl = null, labelEl = null;
@@ -74,7 +74,8 @@ const EventClock = (() => {
   // their bets) and the board's tray
   function auto(f, obs){
     const W = f.clientWidth, H = f.clientHeight, w = el.offsetWidth, h = el.offsetHeight;
-    const tray = f.querySelector('.ct-tray');
+    const board = f.querySelector('#board');
+    const tray = board && board.offsetHeight ? board : f.querySelector('.ct-tray');
     const trayTop = tray ? local(tray.getBoundingClientRect(), f).y : H * .5;
     const above = obs.filter(o => o.y + o.h <= trayTop + 1);
     const seatsBottom = above.length ? Math.max(...above.map(o => o.y + o.h)) : 0;
@@ -86,7 +87,11 @@ const EventClock = (() => {
         if (d < bestD && clear({ x, y }, f, obs)){ best = { x, y }; bestD = d; }
       }
     }
-    return best || { x:Math.max(0, ax), y:Math.max(0, ay) };
+    // A packed table may have no clear slot. Never cover the board.
+    return best || nearest(f, obstaclesForCards(f), { x:ax, y:ay }) || { x:0, y:0 };
+  }
+  function obstaclesForCards(f){
+    return [...f.querySelectorAll('#board, #board .card')].map(n => local(n.getBoundingClientRect(), f));
   }
   function saved(f){
     try{
@@ -178,7 +183,7 @@ const EventClock = (() => {
     if (!f) return;
     const obs = obstacles(f);
     if (!clear(pos, f, obs)){
-      const from = pos, to = nearest(f, obs, from);
+      const from = pos, to = nearest(f, obs, from) || auto(f, obs);
       if (to) pos = to;
       if (to && !reduced()) nudge(from, to);
     }
