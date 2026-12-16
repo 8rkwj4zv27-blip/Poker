@@ -2,7 +2,7 @@
 // and KO attribution. DOM, coin flights, key presses and post-hand screens are simulated.
 const {buildContext,stubEl}=require('./fixtures/scoring-harness.js'),fs=require('fs'),vm=require('vm'),assert=require('assert');
 async function test(mode,hand,kind){
- const c=buildContext(), L={mode,hand,kind,sound:false,rate:1,opts:{travel:450,stagger:60,home:330,settle:170,read:500,action:'Auto',lift:12,size:100,spread:100,arc:30,over:10,snap:50,fan:6,turn:8,impact:30,dim:50,dash:60,shadow:8,fade:50,group:1}},noop=()=>{},el=()=>Object.assign(stubEl(),{removeEventListener:noop,removeAttribute:noop,append:noop,replaceChildren:noop,click(){this.onclick?.({detail:0})}});
+ const i='SDM'.indexOf(mode),c=buildContext(), L={mode,hand,kind,sound:false,rate:1,opts:{title:[0,2,1][i],move:i,light:[1,0,2][i],unused:[0,2,1][i],pick:100,travel:245,stagger:107,pause:90,home:290,read:500,action:'Auto'}},noop=()=>{},el=()=>Object.assign(stubEl(),{removeEventListener:noop,removeAttribute:noop,append:noop,replaceChildren:noop,click(){this.onclick?.({detail:0})}});
  const elements={};c.document.getElementById=k=>elements[k]??=el();c.document.createElement=el;c.document.readyState='loading';
  Object.assign(c,{parent:{lab:L,document:c.document},TableIntro:{uninstall:noop},Event:class{},CoinTable:{bet:noop,layout:noop,restyleBank:noop,payout:noop,sweep:noop},seatEls:{},SHOWDOWN_RAIL_TIMING:{readableHoldMs:1050},setTimeout:fn=>queueMicrotask(fn)});
  c.window.CoinWorld=c.CoinWorld={tray:noop,zones:{pot:{list:[]}},OPT:{},sfx:noop};
@@ -19,7 +19,7 @@ async function test(mode,hand,kind){
 
  let clock=5000,restored=0;
  const card=()=>Object.assign(el(),{cloneNode:card,replaceWith:()=>restored++,getBoundingClientRect:()=>({left:60,top:120,width:40,height:60})});
- c.document.querySelector=()=>null;c.document.body.append=noop;c.document.createElement=card;c.parent.progress=noop;
+ c.document.getElementById('board').children=[card(),card()];c.document.querySelector=()=>null;c.document.body.append=noop;c.document.createElement=card;c.parent.progress=noop;
  Object.assign(c,{showdownRailSource:card,getComputedStyle:()=>({getPropertyValue:()=>''}),innerWidth:430,innerHeight:828,requestAnimationFrame:fn=>queueMicrotask(()=>fn(clock+=16))});
  c.waitForAwardPot=async()=>{};
  for(const p of ['showdown','card-motion'])vm.runInContext(fs.readFileSync('js/'+p+'.js','utf8'),c,{filename:p});
