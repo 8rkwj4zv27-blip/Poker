@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker Faces · Table studies</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}body{background:#170d12;color:#fff0cf;margin:0;font:500 16px 'Pixelify Sans',monospace;overflow:hidden}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:460px;margin:auto;display:flex;flex-direction:column}iframe{border:0;width:100%;flex:1;height:0}nav,footer,.row{display:flex;gap:4px;padding:4px;background:#301824}button,select{font:inherit;background:#522839;color:inherit;border:1px solid #986053;border-bottom:3px solid #240d18;border-radius:4px;min-height:44px;flex:1;min-width:0;touch-action:manipulation;cursor:pointer}button:active{translate:0 2px}.on,#go,button[aria-pressed=true]{background:#ffc762;color:#331820;border-color:#ffd982 #d49949 #874728}
+#pick{flex:2.2}#menu{color:#ffda86}dialog{width:min(100%,460px);max-height:87dvh;inset:auto 0 env(safe-area-inset-bottom);margin:0 auto;background:#351823;color:inherit;padding:0;border:2px solid #936147;border-radius:10px 10px 0 0}dialog::backdrop{background:#10090c77}header,footer{position:sticky;z-index:2;background:#351823;display:flex;align-items:center;justify-content:space-between;padding:10px;top:0}footer{bottom:0;top:auto}header button{max-width:48px}h1,summary,small{font:10px/1.7 'Press Start 2P',monospace;color:#ffd17d;letter-spacing:.3px}h1{font-size:13px;margin:0}article{padding:0 12px}section{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}section button{text-align:left;padding-left:10px}p{margin:6px 0 11px;line-height:1.25}summary{cursor:pointer;padding:15px 0;border-top:1px solid #673747}label{display:flex;align-items:center;min-height:44px;gap:6px}input{accent-color:#ffca66;flex:1;min-width:50px;height:34px}output{text-align:right;color:#ffd17d;width:38px}#message{position:absolute;top:55px;text-align:center;width:100%;background:#240d18;pointer-events:none}#strip{display:none}#strip.active{display:flex}#strip button{max-width:64px}textarea{width:100%;background:#21111a;color:#ffda86;height:58px}#go{flex:2}
+</style>
+<style>
+main{max-width:430px}nav button{font-size:15px}nav button:last-child{flex:.8}dialog{max-width:430px}article{padding:0 15px 8px}section{grid-template-columns:repeat(3,1fr)}section button{text-align:center;padding:0}label{justify-content:space-between;border-top:1px solid #643942;padding:5px 0}select{max-width:56%;padding-left:8px}footer{padding:8px 14px 14px}#again{flex:1.2}#hint{min-height:42px;color:#ffe2aa}header{padding:16px}
+</style>
+<style>
+html,body{height:100%;background:#0b101b}
+#window{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+main{width:430px;height:932px;position:absolute;inset:auto;margin:0;transform-origin:top left;display:block}
+iframe{display:block;width:430px;height:932px}
+#menu{position:absolute;right:0;top:49%;height:56px;width:44px;background:transparent;border:0;padding:0;display:flex;justify-content:end;align-items:center}
+#menu span{writing-mode:vertical-rl;background:#122434;color:#91d9ff;padding:9px 5px;font:9px 'Press Start 2P',monospace;letter-spacing:1px;border-radius:4px 0 0 4px;border:1px solid #396178;border-right:0;box-shadow:0 3px #070c15}
+#message{color:#b3e3fb;background:#0b101b;top:15px}
+dialog,header,footer,.row{background:#142235;color:#eaf2ee}dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-color:#365975;overscroll-behavior:contain}
+button,select{background:#233955;border-color:#42617f #344967 #0a1321}
+button[aria-pressed=true],#go,.on{background:#75cff2;border-color:#a2e2ff #4796bc #245173;color:#071a29}
+small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:#b6c8df}
+#close{font-size:23px}#again{flex:1}
+</style>
+<style>summary{cursor:pointer;padding:14px 0;color:#8ddaff;border-top:1px solid #2c435b}details{margin:0}#again{font-size:14px}</style><div id=window><main><iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main><button id=menu aria-label="Lab controls"><span>LAB</span></button></div>
+<style>section{grid-template-columns:1fr 1fr} section button{font-size:17px}#states{grid-template-columns:repeat(3,1fr)}#help{line-height:1.45}#menu{top:56%}</style>
+<dialog><header><div><small>POKER FACES / 07</small><h1>Table studies</h1></div><button id=close aria-label=Close>×</button></header>
+<article><small>TABLE</small><section id=styles></section><p id=hint></p>
+<small>SCENE</small><section id=states></section>
+<label>Winning hand<select id=kind><option>Pair</option><option>Full house</option><option selected>Four kings</option><option>Royal flush</option></select></label>
+<p id=help>Swipe sideways to compare tables. Tap Call to see the result, then award the pot to reset. Other betting keys are for layout only.</p></article>
+<footer><button id=go>View table</button></footer></dialog>
+<script>
+const $=s=>document.querySelector(s),frame=$('iframe'),sheet=$('dialog');
+const lab=window.lab={style:2,state:1,kind:2,sound:false};
+const names=['Original','Refined','2.0 · Velvet','Beyond · Dusk'];
+function draw(){
+ for(const [key,sel,list] of [['style','#styles',names],['state','#states',['River','You win','Tony wins']]]){
+ $(sel).innerHTML=list.map((s,i)=>'<button aria-pressed="'+(lab[key]===i)+'">'+s+'</button>').join('');
+ [...$(sel).children].forEach((el,i)=>el.onclick=()=>{lab[key]=i;draw()})
+ }
+ $('#hint').textContent=['Current game components with a staged result.','Midnight felt, tidy stacks and a quieter readout.','A recessed card bed and a single wide display.','A lakeside card room at sunset.'][lab.style];
+ lab.kind=$('#kind').selectedIndex;lab.paint?.()
+}
+$('#kind').onchange=draw;
+$('#menu').onclick=()=>{draw();sheet.showModal()};
+$('#close').onclick=$('#go').onclick=()=>{sheet.close();draw()};
+window.onkeydown=e=>{if(sheet.open)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){lab.style=(lab.style+(e.key==='ArrowLeft'?3:1))%4;draw()}};
+lab.draw=draw;draw();
+// Reserve the phone geometry inside the frame. Fit only the playable area to the browser.
+const viewport=$('#window'),cabinet=$('main');
+function fit(){
+ const w=viewport.clientWidth,h=viewport.clientHeight;
+ const scale=Math.min(w/430,h/852,1);
+ const x=(w-430*scale)/2,y=h>=932*scale?(h-932*scale)/2:(h-852*scale)/2-64*scale;
+ cabinet.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ $('#menu').style.right=x+'px';
+}
+new ResizeObserver(fit).observe(viewport);fit();
+frame.src='game.html';
+</script></html>
