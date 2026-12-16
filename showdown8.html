@@ -1,0 +1,82 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker Faces · Machine · Finale</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}body{background:#170d12;color:#fff0cf;margin:0;font:500 16px 'Pixelify Sans',monospace;overflow:hidden}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:460px;margin:auto;display:flex;flex-direction:column}iframe{border:0;width:100%;flex:1;height:0}nav,footer,.row{display:flex;gap:4px;padding:4px;background:#301824}button,select{font:inherit;background:#522839;color:inherit;border:1px solid #986053;border-bottom:3px solid #240d18;border-radius:4px;min-height:44px;flex:1;min-width:0;touch-action:manipulation;cursor:pointer}button:active{translate:0 2px}.on,#go,button[aria-pressed=true]{background:#ffc762;color:#331820;border-color:#ffd982 #d49949 #874728}
+#pick{flex:2.2}#menu{color:#ffda86}dialog{width:min(100%,460px);max-height:87dvh;inset:auto 0 env(safe-area-inset-bottom);margin:0 auto;background:#351823;color:inherit;padding:0;border:2px solid #936147;border-radius:10px 10px 0 0}dialog::backdrop{background:#10090c77}header,footer{position:sticky;z-index:2;background:#351823;display:flex;align-items:center;justify-content:space-between;padding:10px;top:0}footer{bottom:0;top:auto}header button{max-width:48px}h1,summary,small{font:10px/1.7 'Press Start 2P',monospace;color:#ffd17d;letter-spacing:.3px}h1{font-size:13px;margin:0}article{padding:0 12px}section{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}section button{text-align:left;padding-left:10px}p{margin:6px 0 11px;line-height:1.25}summary{cursor:pointer;padding:15px 0;border-top:1px solid #673747}label{display:flex;align-items:center;min-height:44px;gap:6px}input{accent-color:#ffca66;flex:1;min-width:50px;height:34px}output{text-align:right;color:#ffd17d;width:38px}#message{position:absolute;top:55px;text-align:center;width:100%;background:#240d18;pointer-events:none}#strip{display:none}#strip.active{display:flex}#strip button{max-width:64px}textarea{width:100%;background:#21111a;color:#ffda86;height:58px}#go{flex:2}
+</style>
+<style>
+main{max-width:430px}nav button{font-size:15px}nav button:last-child{flex:.8}dialog{max-width:430px}article{padding:0 15px 8px}section{grid-template-columns:repeat(3,1fr)}section button{text-align:center;padding:0}label{justify-content:space-between;border-top:1px solid #643942;padding:5px 0}select{max-width:56%;padding-left:8px}footer{padding:8px 14px 14px}#again{flex:1.2}#hint{min-height:42px;color:#ffe2aa}header{padding:16px}
+</style>
+<style>
+html,body{height:100%;background:#0b101b}
+#window{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+main{width:430px;height:932px;position:absolute;inset:auto;margin:0;transform-origin:top left;display:block}
+iframe{display:block;width:430px;height:932px}
+#menu{position:absolute;right:0;top:55%;height:56px;width:44px;background:transparent;border:0;padding:0;display:flex;justify-content:end;align-items:center}
+#menu span{writing-mode:vertical-rl;background:#122434;color:#91d9ff;padding:9px 5px;font:9px 'Press Start 2P',monospace;letter-spacing:1px;border-radius:4px 0 0 4px;border:1px solid #396178;border-right:0;box-shadow:0 3px #070c15}
+#message{color:#b3e3fb;background:#0b101b;top:15px}
+dialog,header,footer,.row{background:#142235;color:#eaf2ee}dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-color:#365975;overscroll-behavior:contain}
+button,select{background:#233955;border-color:#42617f #344967 #0a1321}
+button[aria-pressed=true],#go,.on{background:#75cff2;border-color:#a2e2ff #4796bc #245173;color:#071a29}
+small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:#b6c8df}
+#close{font-size:23px}#again{flex:1}
+</style>
+<style>summary{cursor:pointer;padding:14px 0;color:#8ddaff;border-top:1px solid #2c435b}details{margin:0}#again{font-size:14px}</style><div id=window><main><iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main><button id=menu aria-label="Lab controls"><span>LAB</span></button></div>
+<dialog><header><div><small>POKER FACES / 08</small><h1>Machine · Finale</h1></div><button id=close aria-label=Close>×</button></header>
+<article><small>Card finish</small><section><button data-v=S>Outline</button><button data-v=D>Pixel foil</button><button data-v=M>Premium</button></section><p id=hint></p>
+<label>Hand<select id=kind><option>High card</option><option>One pair</option><option>Two pair</option><option>Three of a kind</option><option>Straight</option><option>Flush</option><option selected>Full house</option><option>Four of a kind</option><option>Straight flush</option><option>Royal flush</option></select></label>
+<label>Winner<select id=winner><option>You</option><option>Tony</option></select></label>
+<label>Pot<select id=pot><option>Ordinary · 160</option><option selected>All-in · 1,600</option></select></label>
+<label>Collection<select id=order><option>Chips first</option><option>Cards first</option></select></label>
+<div class=row><button id=audio>Sound</button><button id=slow>Half speed</button></div>
+<p id=help>Use LAB after the reveal to compare the same hand.</p></article>
+<footer><button id=again>Full replay</button><button id=go>Play hand</button></footer></dialog>
+<script>
+const $=s=>document.querySelector(s),sheet=$('dialog'),frame=$('iframe');
+let mode='S',sound=true,rate=1,context,serial=0;
+const hints={S:'Thin gold for the combination, green for supporting cards.',D:'One stepped reflection across the scoring cards.',M:'A second glint and brighter pixel highlights on stronger hands.'};
+function preset(m){mode=m}
+preset('D');
+window.lab={preview:true,hand:2,kind:2,mode:'A',sound:false};
+function progress(){}
+function options(){
+ const k=$('#kind').selectedIndex,quick=!$('#pot').selectedIndex;
+ return {bed:true,move:1,unused:2,pick:quick?95:148,pause:quick?30:65,travel:quick?244:328,stagger:quick?103:154,home:380,read:1500,action:'Press',quick,chips:!$('#order').selectedIndex,finish:'SDM'.indexOf(mode)}
+}
+function same(){return lab.scene&&lab.hand===2+$('#winner').selectedIndex&&lab.kind===$('#kind').selectedIndex&&lab.small===!$('#pot').selectedIndex}
+function paint(){
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
+ $('#hint').textContent=hints[mode];$('#audio').textContent=sound?'Sound on':'Muted';
+ $('#slow').classList.toggle('on',rate<1);
+ $('#again').hidden=!serial;$('#go').textContent=same()?'Replay reveal':'Play hand';
+ $('#help').textContent='Tap LAB after the reveal to compare finishes on this hand.';
+}
+function play(){
+ sheet.close();try{context?.close();context=new (window.AudioContext||window.webkitAudioContext)();const resume=context.resume.bind(context);context.resume=()=>sound?resume():Promise.resolve();if(sound)context.resume();else context.suspend()}catch{context=null}
+ window.lab={mode,hand:2+$('#winner').selectedIndex,kind:$('#kind').selectedIndex,sound,rate,context,opts:options(),small:!$('#pot').selectedIndex};
+ $('#message').textContent='Dealing…';paint();frame.src='game.html?take='+ ++serial
+}
+function apply(){
+ if(!same())return play();
+ sheet.close();lab.mode=mode;lab.rate=rate;lab.opts=options();lab.scene.change(mode);paint()
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{preset(b.dataset.v);if(sheet.open)paint();else apply()});
+$('#go').onclick=apply;$('#again').onclick=play;
+sheet.onchange=paint;
+$('#menu').onclick=()=>{if(serial)mode=lab.mode;lab.paused=true;paint();sheet.showModal()};
+$('#close').onclick=()=>{sheet.close();if(!serial)return play();lab.paused=false;mode=lab.mode;paint()};
+sheet.oncancel=e=>{e.preventDefault();$('#close').click()};
+$('#audio').onclick=()=>{sound=!sound;lab.mute?.(sound);if(sound)context?.resume();else context?.suspend();paint()};
+$('#slow').onclick=()=>{rate=rate===1?.5:1;paint()};
+// Reserve the phone geometry inside the frame. Fit only the playable area to the browser.
+const viewport=$('#window'),cabinet=$('main');
+function fit(){
+ const w=viewport.clientWidth,h=viewport.clientHeight;
+ const scale=Math.min(w/430,h/852,1);
+ const x=(w-430*scale)/2,y=h>=932*scale?(h-932*scale)/2:(h-852*scale)/2-64*scale;
+ cabinet.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ $('#menu').style.right=x+'px';
+}
+new ResizeObserver(fit).observe(viewport);fit();
+frame.src='game.html';paint();sheet.showModal();
+</script></html>
