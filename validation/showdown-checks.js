@@ -42,6 +42,15 @@ const sdShow=fnBody(sd,'async function handleShowdownSD(){');
 const engAward=fnBody(pres,'async function runShowdownAwardSequence(');
 const sdAward=fnBody(sd,'async function awardSequence(');
 
+check('Only a real kicker earns the verdict plate',()=>{
+  const decides=vm.runInNewContext(fnBody(read('js/01-poker-math.js'),'function compareHands(')+';'+fnBody(sd,'function kickerDecides(')+';kickerDecides');
+  for(const [cat,a,b,expected] of [
+    [1,[14,10],[13,10],false],[2,[14,7,9],[11,7,9],false],[2,[14,7,9],[14,6,10],false],
+    [2,[14,7,9],[14,7,8],true],[1,[6,14,10,8],[6,14,10,7],true],[3,[7,9,8],[7,9,6],true],
+    [7,[9,13],[9,12],true],[4,[14],[13],false],[6,[9,6],[9,5],false],[1,[3,4],[3,4],false]
+  ])assert.strictEqual(decides({cat,tiebreak:a},{cat,tiebreak:b}),expected);
+});
+
 check('Loaded by the game (before the CRT component) and precached offline',()=>{
   const links=[...indexHtml.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);
   assert.ok(links.includes('css/showdown.css') && links.indexOf('css/showdown.css')<links.indexOf('css/crt.css'),'css/showdown.css must load before css/crt.css');

@@ -429,6 +429,13 @@ const Showdown = (function(){
       { duration:300, delay:delay || 0, easing:'cubic-bezier(.2,.7,.3,1)', fill:'backwards' });
     return el;
   }
+  // Only a trailing, non-made rank may decide a kicker comparison.
+  function kickerDecides(win, other){
+    if (!win || !other || win.cat !== other.cat) return false;
+    const made = {1:1, 2:2, 3:1, 7:1}[win.cat];
+    return !!made && win.tiebreak.slice(0, made).every((v, i) => v === other.tiebreak[i])
+      && compareHands(win, other) > 0;
+  }
   async function verdict(pot, contenders){
     if (!pot.cards) return;
     const mode = opt('verdict');
@@ -451,7 +458,7 @@ const Showdown = (function(){
       sfx('knock', 1, .9);
     }
     const loser = bestLoser(pot);
-    if (opt('kicker') === 'plate' && loser && !pot.split && r && loser._handRes.result.cat === pot.cat){
+    if (opt('kicker') === 'plate' && loser && !pot.split && r && kickerDecides(byId(pot.winnerIds[0])?._handRes?.result, loser._handRes.result)){
       // beside the hand's nameplate (on the rail with it, or under the rail)
       const onRail = opt('stamp') === 'rail';
       plate('sd-kicker', 'KICKER', r.left + r.width / 2 + 74, onRail ? r.top - 20 : r.bottom + 8, 260);
