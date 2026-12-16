@@ -63,7 +63,12 @@ const EventClock = (() => {
   /* ---------------- where it sits ---------------- */
   const local = (r, f) => { const b = f.getBoundingClientRect(); return { x:r.left - b.left, y:r.top - b.top, w:r.width, h:r.height }; };
   function obstacles(f){
-    return [...f.querySelectorAll(OBSTACLES)].map(n => local(n.getBoundingClientRect(), f)).filter(r => r.w > 0 && r.h > 0);
+    return [...f.querySelectorAll(OBSTACLES)].map(n => {
+      const r = local(n.getBoundingClientRect(), f);
+      // A tower can project above the lip of the pot tray.
+      if (n.classList.contains('ct-tray') && r.h > 0){ r.y -= 36; r.h += 36; }
+      return r;
+    }).filter(r => r.w > 0 && r.h > 0);
   }
   const hits = (a, b) => a.x < b.x + b.w + MARGIN && a.x + a.w + MARGIN > b.x && a.y < b.y + b.h + MARGIN && a.y + a.h + MARGIN > b.y;
   function clear(p, f, obs){
