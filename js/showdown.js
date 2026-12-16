@@ -436,8 +436,34 @@ const Showdown = (function(){
     return !!made && win.tiebreak.slice(0, made).every((v, i) => v === other.tiebreak[i])
       && compareHands(win, other) > 0;
   }
+  function machineReady(pot){
+    return typeof WinningHand !== 'undefined' && !quiet() && coinsOn() &&
+      pot && pot.cards && !pot.split && pot.contested > 1 && !pot.group && opt('verdict') === 'duel';
+  }
   async function verdict(pot, contenders){
     if (!pot.cards) return;
+    if (machineReady(pot)){
+      const winner = byId(pot.winnerIds[0]), other = bestLoser(pot);
+      const rival = winner.isHuman ? other : winner;
+      const kicker = kickerDecides(winner._handRes.result, other?._handRes?.result);
+      const big = tierOf(pot.amount) !== 'small' || contenders.some(p => p.allIn && !p.chips && !pot.winnerIds.includes(p.id));
+      losersLit(contenders, pot);
+      if (await WinningHand.present(pot, rival, big, kicker)){
+        const detail = splitHandText(pot.cat, pot.hand).descriptor || pot.hand;
+        paintCRT($('hand-strength'), '<b>'+esc(detail.toUpperCase())+'</b>', false);
+        if (other){
+          const result = other._handRes.result;
+          const hand = describeMade(result);
+          const beat = splitHandText(result.cat, hand).descriptor || hand;
+          if (kicker){
+            const ranks=winner._handRes.result.tiebreak, theirs=result.tiebreak;
+            const i=ranks.findIndex((rank,j)=>rank!==theirs[j]);
+            setBanner(esc(RANK_WORD[ranks[i]]+' beats '+RANK_WORD[theirs[i]]));
+          } else setBanner('Beats ' + esc(beat));
+        }
+        return true;
+      }
+    }
     const mode = opt('verdict');
     const r0 = laneRect();
     if (mode === 'stamp'){
@@ -1148,13 +1174,13 @@ const Showdown = (function(){
           await beat(260);
           continue;
         }
-        await verdict(r, contenders);
+        const animated = await verdict(r, contenders);
         r.winnerIds.forEach(id => celebrateWinnerSeat(id));
         if (felt) felt.classList.add('showdown-winner-locked');
         if (i === 0 && humanIn && !humanWonContested) lossBeat();
         setBanner('<span class="crt-line-primary">' + esc(r.label === 'Pot' ? 'THE POT' : r.label.toUpperCase()) + '</span><span class="crt-line-secondary">' +
           esc(r.winners.join(' & ').toUpperCase()) + ' ' + showdownPotVerb(r).toUpperCase() + ' · ' + r.amount.toLocaleString() + '</span>');
-        await hold(quiet() ? 0 : SHOWDOWN_RAIL_TIMING.readableHoldMs);
+        if (!animated) await hold(quiet() ? 0 : SHOWDOWN_RAIL_TIMING.readableHoldMs);
         showHudResultConsole([r]);
         await awardGate((i === 0 ? 'Award Main' : 'Award ' + r.label.replace(/^Side pot /i, 'Side ')) + ' · ' + r.amount.toLocaleString(), press, smashIn([r]));
         hideHudResultConsole();
@@ -1164,13 +1190,32 @@ const Showdown = (function(){
         await beat(300);
       }
     } else {
-      if (main.cards) await verdict(main, contenders);
+      const animated = main.cards && await verdict(shown.length === 1 ? shown[0] : main, contenders);
       winnerIds.forEach(id => celebrateWinnerSeat(id));
       if (felt) felt.classList.add('showdown-winner-locked');
       if (humanIn && !humanWonContested && !foldWin) lossBeat();
-      if (main.cards) await hold(quiet() ? 0 : SHOWDOWN_RAIL_TIMING.readableHoldMs);
-      showHudResultConsole(potResults);
-      await awardGate('Award Pot · ' + totalAmount.toLocaleString(), press, smashIn(shown));
+      if (main.cards && !animated) await hold(quiet() ? 0 : SHOWDOWN_RAIL_TIMING.readableHoldMs);
+      if (!animated) showHudResultConsole(potResults);
+      const human = byId('you');
+      const meter = animated && $('hud-invested');
+      const label = meter && document.querySelector('.bet-this-hand .instrument-label');
+      const prior = meter && [meter.textContent, meter.getAttribute('aria-label'), label?.textContent];
+      if (meter && label && human && g._humanStart != null){
+        const share = shown.flatMap(r => r.winnerShares).reduce((sum,s) => sum+(s.id==='you'?s.amount:0),0);
+        const net = human.chips + share - g._humanStart;
+        label.textContent='NET';
+        meter.textContent=(net>0?'+':'')+net.toLocaleString();
+        meter.setAttribute('aria-label','Net '+meter.textContent);
+      }
+      try {
+        await awardGate((animated && main.winnerIds.includes('you') ? 'Collect pot · ' : 'Award Pot · ') + totalAmount.toLocaleString(), press, smashIn(shown));
+      } finally {
+        if (meter && label){
+          meter.textContent=prior[0]; label.textContent=prior[2];
+          if (prior[1]==null) meter.removeAttribute('aria-label');
+          else meter.setAttribute('aria-label',prior[1]);
+        }
+      }
       hideHudResultConsole();
       await clearShowdownRailPresentation(); clearVerdict();
       shown.forEach(settle);
@@ -1181,6 +1226,7 @@ const Showdown = (function(){
     if (coinsOn() && CW().zones.pot.list.length){
       const w = byId(main.winnerIds[0]); if (w) await payWith(w, CW().zones.pot.list.slice());
     }
+    if (typeof WinningHand !== 'undefined') await WinningHand.collect();
     countEnd();
     if (felt) felt.classList.remove('sd-stacked');
 
@@ -1301,11 +1347,11 @@ const Showdown = (function(){
       }
     });
     if (winnerIds.has('you')){
-      Sound.resultSting('humanWin');
+      if (!machineReady(mainResult)) Sound.resultSting('humanWin');
       haptic(30);
     } else if (contenders.length > 1){
       const humanLost = contenders.some(p => p.isHuman);
-      Sound.resultSting(humanLost ? 'humanLose' : 'opponentWin');
+      if (!machineReady(mainResult)) Sound.resultSting(humanLost ? 'humanLose' : 'opponentWin');
     }
 
     await runShowdownAwardSequence(potResults, contenders);
@@ -1313,6 +1359,7 @@ const Showdown = (function(){
 
   /* ---------------- clean-up between hands ---------------- */
   function cleanup(){
+    if (typeof WinningHand !== "undefined") WinningHand.reset();
     unsayAll();
     eqShown = null;
     const l = layer(); if (l) l.innerHTML = '';

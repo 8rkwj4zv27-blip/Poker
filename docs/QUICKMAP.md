@@ -32,7 +32,7 @@ so the installed iPhone app plays offline. A file not in `index.html` and
 | `09-controls.js` | `wireUI()`: the main menu and every button. Must load right after 08 |
 | `home-cast.js`, `home-boot.js` | The title screen's faces, and its switch-on |
 | `dashboard.js`, `table-room.js`, `enemy-cards.js` | Your console's frame, room for bets, opponents' seat cards |
-| `knockout.js`, `showdown.js`, `event-tape.js` | K.O. and game over, the end of a hand, Career results |
+| `knockout.js`, `showdown.js`, `winning-hand.js`, `event-tape.js` | K.O. and game over, the end of a hand, Career results |
 | `crt.js`, `finishes.js`, `press-feel.js` | CRT screens, screen finishes, how every button presses |
 | `dealer-deck.js`, `deal-styles.js`, `card-holder.js` | The deck, how cards fly, the lip your cards sit in |
 | `action-drum.js`, `knock-check.js`, `award-key.js` | The action-key drum, knock to check, the AWARD POT key |

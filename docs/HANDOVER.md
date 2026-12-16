@@ -5,8 +5,8 @@ in the same pull request as the change (rules in `CLAUDE.md`, "Handover
 note"). Keep it to one screen: replace old lines rather than adding to them.
 If this note and the code disagree, the code wins.
 
-Build: `v0.71.4-dev · Every chip colour`
-Updated: 5 November 2026 (v0.71.4: every chip colour)
+Build: `v0.72.0-dev · The Winning Hand`
+Updated: 16 December 2026 (v0.72.0 preview pending phone approval)
 
 ## Where the game is
 
@@ -25,6 +25,7 @@ the table sweep, the lab suites) pass.
 
 ## Recent changes (newest first)
 
+- 16 Dec (v0.72.0 preview) Machine showdown, dealer return, Career clock and kicker fixes.
 - 5 Nov (v0.71.4): every chip colour: a white chip is worth 2 at any
   blinds (`CW.OPT.white`), so bets show all six colours (Chip Colours Lab).
 - 4 Nov (v0.71.3): the bank piles up: wins land on top (`pileAdd`), no
@@ -33,11 +34,6 @@ the table sweep, the lab suites) pass.
   no longer jitters them into a heap); the fold-win SHOW key removed.
 - 4 Nov (v0.71.1): dashboard tidy: the rim lamp widened to meet its glow
   (no green strip), no seam above the keys, no rule under SB / BB.
-- 13 Oct (v0.71.0): the event clock (no more counter on a face), duels
-  (Face to Face, Last Stack Wins), rising blinds + a chip bonus in
-  hand-count events, the curated tray, playing cards' corners (a class
-  clash since v0.69); the table sweep. Owner signed off; classic card
-  fronts kept (the card-faces and new-career labs archived).
 
 ## Open items (verified, not scheduled)
 

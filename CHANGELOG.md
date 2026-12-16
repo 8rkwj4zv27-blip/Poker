@@ -40,6 +40,10 @@ reached `main`. Releases before v0.39.8 are recorded in
   and a tool that plays whole Career events to measure it
   (`validation/tools/event-sim.js`).
 
+## v0.72 · The Winning Hand
+
+- **v0.72.0** The winning five fly into a recessed plate. Gilt and Prism highlight the hand before the dealer collects. Fixed misleading kicker labels and the Career clock covering the board.
+
 ## v0.71 — 13 October to 5 November 2026
 
 - **v0.71.4** Every chip colour. A white chip is now worth 2 whatever the blinds (it was one small blind), so bets, the pot and your bank show red, green, black and purple chips instead of mostly white and red, with about as many chips thrown as before. As the blinds rise the same bets bring in the richer colours. Picked in the Chip Colours Lab.

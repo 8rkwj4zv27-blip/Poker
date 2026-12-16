@@ -6,6 +6,8 @@ Last sorted: 7 October 2026 (v0.66.1).
 
 ## Start here
 
+[The Winning Hand acceptance checks](ui/WINNING_HAND.md) cover the v0.72 integration.
+
 | Doc | What it is |
 | --- | --- |
 | [`HANDOVER.md`](HANDOVER.md) | One screen: the build, where the game is, open items and what's next. Read first, update last |
