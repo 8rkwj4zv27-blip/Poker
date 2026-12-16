@@ -2,7 +2,7 @@
 // and KO attribution. DOM, coin flights, key presses and post-hand screens are simulated.
 const {buildContext,stubEl}=require('./fixtures/scoring-harness.js'),fs=require('fs'),vm=require('vm'),assert=require('assert');
 async function test(mode,hand,kind,small){
- const i='SDM'.indexOf(mode),c=buildContext(), L={small,mode,hand,kind,sound:false,rate:1,opts:{title:[0,2,1][i],move:1,hit:i,voice:i,finish:2,unused:2,pick:100,travel:245,stagger:107,pause:90,home:290,read:500,action:'Auto'}},noop=()=>{},el=()=>Object.assign(stubEl(),{removeEventListener:noop,removeAttribute:noop,append:noop,replaceChildren:noop,click(){this.onclick?.({detail:0})}});
+ const i='SDM'.indexOf(mode),c=buildContext(), L={small,mode,hand,kind,sound:false,rate:1,opts:{title:[0,2,1][i],move:1,flight:true,hit:i,voice:i,finish:2,unused:2,pick:100,travel:245,stagger:107,pause:90,home:290,read:500,action:'Auto'}},noop=()=>{},el=()=>Object.assign(stubEl(),{removeEventListener:noop,removeAttribute:noop,append:noop,replaceChildren:noop,click(){this.onclick?.({detail:0})}});
  const elements={};c.document.getElementById=k=>elements[k]??=el();c.document.createElement=el;c.document.readyState='loading';
  Object.assign(c,{parent:{lab:L,document:c.document},TableIntro:{uninstall:noop},Event:class{},CoinTable:{bet:noop,layout:noop,restyleBank:noop,payout:noop,sweep:noop},seatEls:{},SHOWDOWN_RAIL_TIMING:{readableHoldMs:1050},setTimeout:fn=>queueMicrotask(fn)});
  c.window.CoinWorld=c.CoinWorld={tray:noop,zones:{pot:{list:[]}},OPT:{},sfx:noop};
@@ -21,6 +21,8 @@ async function test(mode,hand,kind,small){
  const card=()=>Object.assign(el(),{cloneNode:card,replaceWith:()=>restored++,getBoundingClientRect:()=>({left:60,top:120,width:40,height:60})});
  c.document.getElementById('board').children=[card(),card()];c.document.querySelector=()=>null;c.document.body.append=noop;c.document.createElement=card;c.parent.progress=noop;
  Object.assign(c,{showdownRailSource:card,getComputedStyle:()=>({getPropertyValue:()=>''}),innerWidth:430,innerHeight:828,requestAnimationFrame:fn=>queueMicrotask(()=>fn(clock+=16))});
+ const deck=fs.readFileSync('js/dealer-deck.js','utf8');
+ vm.runInContext(deck.slice(deck.indexOf('const POINTS ='),deck.indexOf('const flights ='))+';const DealerDeck={POINTS}',c);
  c.waitForAwardPot=async()=>{};
  for(const p of ['showdown','showdown9'])vm.runInContext(fs.readFileSync('js/'+p+'.js','utf8'),c,{filename:p});
  const timer=setInterval(()=>{const b=elements['btn-award-pot-console'];if(b?.onclick)b.click()},5);

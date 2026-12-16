@@ -24,6 +24,7 @@ small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:
 <style>summary{cursor:pointer;padding:14px 0;color:#8ddaff;border-top:1px solid #2c435b}details{margin:0}#again,#hit,#go{font-size:15px;line-height:1.08;min-height:50px}#hit{background:#f5cd86;color:#241913}footer{gap:6px}#hint{min-height:36px;font-size:15px}header{padding:10px 15px}#go{flex:1.1}</style><div id=window><main><iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main><button id=menu aria-label="Lab controls"><span>LAB</span></button></div>
 <dialog><header><div><small>POKER FACES / 09</small><h1>Machine · Winning impact</h1></div><button id=close aria-label=Close>×</button></header>
 <article><small>Motion</small><section><button data-v=S>Current</button><button data-v=D>Punch</button><button data-v=M>Impact</button></section><p id=hint></p>
+<label>Card flight<select id=flight><option>Dealer flick</option><option>Previous</option></select></label>
 <label>Sound<select id=voice><option>Current</option><option>Snap · bright</option><option selected>Clack · deep</option></select></label>
 <label>Hand<select id=kind><option>High card</option><option>One pair</option><option>Two pair</option><option>Three of a kind</option><option>Straight</option><option>Flush</option><option selected>Full house</option><option>Four of a kind</option><option>Straight flush</option><option>Royal flush</option></select></label>
 <label>Winner<select id=winner><option>You</option><option>Tony</option></select></label>
@@ -35,22 +36,22 @@ small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:
 <script>
 const $=s=>document.querySelector(s),sheet=$('dialog'),frame=$('iframe');
 let mode='S',sound=true,rate=1,context,serial=0;
-const hints={S:'Lab 08 motion. Pair with Current sound for the original mix.',D:'A short lift and tight snap. Try an ordinary pair.',M:'The hand lifts as one. Watch the chips and Tony as it lands.'};
+const hints={S:'Original landing. Choose Previous for the old card flight.',D:'A short lift and tight snap. Try an ordinary pair.',M:'The hand lifts as one. Watch the chips and Tony as it lands.'};
 function preset(m){mode=m}
 preset('M');
 window.lab={preview:true,hand:2,kind:2,mode:'A',sound:false};
 function progress(){}
 function options(){
  const k=$('#kind').selectedIndex,quick=!$('#pot').selectedIndex;
- return {bed:true,move:1,unused:2,pick:quick?95:148,pause:quick?30:65,travel:quick?244:328,stagger:quick?103:154,home:380,read:1500,action:'Press',quick,chips:!$('#order').selectedIndex,finish:2,hit:'SDM'.indexOf(mode),voice:$('#voice').selectedIndex}
+ return {flight:!$("#flight").selectedIndex,bed:true,move:1,unused:2,pick:quick?95:148,pause:quick?30:65,travel:quick?244:328,stagger:quick?103:154,home:380,read:1500,action:'Press',quick,chips:!$('#order').selectedIndex,finish:2,hit:'SDM'.indexOf(mode),voice:$('#voice').selectedIndex}
 }
 function same(){return lab.scene&&lab.hand===2+$('#winner').selectedIndex&&lab.kind===$('#kind').selectedIndex&&lab.small===!$('#pot').selectedIndex}
 function paint(){
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
  $('#hint').textContent=hints[mode];$('#audio').textContent=sound?'Sound on':'Muted';
  $('#slow').classList.toggle('on',rate<1);
- $('#hit').hidden=!same();$('#again').hidden=!serial;$('#go').textContent=same()?'Replay reveal':'Play hand';
- $('#help').textContent='Motion and sound are independent. Tap LAB after the reveal for instant replay.';
+ $('#hit').hidden=!same()||lab.opts.flight!==options().flight;$('#again').hidden=!serial;$('#go').textContent=same()?'Replay reveal':'Play hand';
+ $('#help').textContent='Tap LAB after landing, then Replay reveal to compare flights.';
 }
 function play(){
  sheet.close();try{context?.close();context=new (window.AudioContext||window.webkitAudioContext)();const resume=context.resume.bind(context);context.resume=()=>sound?resume():Promise.resolve();if(sound)context.resume();else context.suspend()}catch{context=null}

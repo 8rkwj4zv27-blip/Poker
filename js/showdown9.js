@@ -326,6 +326,40 @@ function makeScene(pot,r){
    node.style.filter='brightness('+(1-p*(leave?.37:.05))+')';
    if(!back&&u===1&&!a.landed){a.landed=true;paper(.12)}
  }
+ // Sample the shipped Dealer Flick on the lab clock, including its per-leg easing.
+ // One clock keeps half speed, pause and replay in lockstep with the contact cue.
+ const dealPath=DealerDeck.POINTS.flick.map(row=>({
+   row,curve:row[6]?.slice(13,-1).split(',').map(Number)
+ }));
+ function curveAt(t,[x1,y1,x2,y2]){
+   const cubic=(u,a,b)=>3*u*(1-u)*((1-u)*a+u*b)+u*u*u;
+   let lo=0,hi=1;
+   for(let n=0;n<11;n++){
+     const m=(lo+hi)/2;
+     if(cubic(m,x1,x2)<t)lo=m;else hi=m
+   }
+   return cubic((lo+hi)/2,y1,y2)
+ }
+ function dealerFlight(a,u,x,y,contact){
+   let j=0;
+   while(j<dealPath.length-2&&u>dealPath[j+1].row[0])j++;
+   const {row:start,curve:easing}=dealPath[j],stop=dealPath[j+1].row;
+   const k=u===1?1:curveAt((u-start[0])/(stop[0]-start[0]),easing);
+   const at=n=>mix(start[n],stop[n],k);
+   const {pos,el}=a,rx=x-pos.x,ry=y-pos.y,d=Math.hypot(rx,ry)||1;
+   const weight=.55+.45*clamp(d/230),side=rx<0?-1:1;
+   const lift=at(2)*weight,curve=at(7)*weight*side;
+   // The leading edge carries through the slot, then friction arrests it.
+   const glide=soft(clamp((u-.68)/.25))*(1-ease(contact/86))*Math.min(7,d*.064);
+   const p=at(1)+glide/d;
+   const cx=pos.x+rx*p-ry/d*curve,cy=pos.y+ry*p+rx/d*curve-lift;
+   const settle=Math.sin(Math.PI*clamp(contact/86));
+   const angle=at(3)*side*weight+settle*.85*side;
+   const scale=mix(1,cw/pos.w,at(1))*at(5)*(1+Math.max(0,lift)*.0018);
+   el.style.transform='translate3d('+(cx-pos.w/2)+'px,'+(cy-pos.h/2)+'px,0) perspective(650px) rotate('+angle+'deg) rotateX('+at(4)+'deg) scale('+scale+')';
+   const h=Math.max(0,lift);
+   el.style.filter='drop-shadow(0 '+(h*.64/scale)+'px '+(1+h*.13)+'px #0008) brightness('+(1+h*.004)+')';
+ }
  function draw(t,back=false){
   const base=5*o.pick+o.pause,final=contactAt();
   const dt=t-final, f=o.hit===2?1:.5;
@@ -386,6 +420,13 @@ function makeScene(pot,r){
    const pressLift=rise*(o.hit===1?4+5*force:8+12*force);
    const x=W/2+((i-2)*pitch+space)*(1+rise*f*force*.058);
    const y=mid+(rail?0:[2,-1,0,-1,2][i]);
+   if(o.flight&&!back&&age>0&&contact<86&&t<landing()&&!motionOff()){
+     el.style.zIndex=String(20+i);
+     dealerFlight(a,u,x,y,contact);
+     a.sheen.style.opacity=0;
+     continue
+   }
+   el.style.zIndex='';
    const height=pressLift+hop*3*f+lift*(flick?9:rail?6:22)+snap*6+bounce*2+pulse*(river?4:1.5);
    const cx=mix(pos.x,x,p)+dx+(rail?0:lift*(i%2?1:-1)*(flick?14:6));
    const cy=mix(pos.y,y,p)+dy-height+press*2+flash*force*3*f;
