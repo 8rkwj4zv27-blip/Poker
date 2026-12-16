@@ -141,13 +141,20 @@ function makeScene(pot,r){
  const detail=['ACE HIGH','PAIR OF KINGS','KINGS & NINES','THREE KINGS','TEN HIGH','ACE HIGH · HEARTS','KINGS OVER SEVENS','FOUR KINGS','TEN HIGH · HEARTS','HEARTS'][pot.cat];
  const losing=['KING HIGH','ACE HIGH','PAIR OF ACES','PAIR OF ACES','PAIR OF ACES','PAIR OF ACES','ACES & SEVENS','ACES & KINGS','PAIR OF ACES','PAIR OF ACES'][pot.cat];
  const potText=Number(pot.amount).toLocaleString('en-GB');
- const deck=center(id('dealer-deck')), holder=id('hud-mid').querySelector('.seat.you');
+ const pile=id('dealer-deck');
+ const topCard=Array.from(pile.children||[]).reverse().find(c=>c.style.visibility!=='hidden');
+ const deck=center(topCard||pile), holder=id('hud-mid').querySelector('.seat.you');
  const panel=id('hand-strength'),banner=id('banner'),meter=id('hud-invested'),label=document.querySelector('.bet-this-hand .instrument-label');
  const old=[panel,banner,meter,label].filter(Boolean).map(n=>[n,n.style.cssText,n.innerHTML]);
  const mid=board.y+22;
+ // Keep an equal inset around the card row below the 30px legend.
+ const inset=10, legend=30, gap=pot.cat===6?12:0;
+ const cw=Math.min(59,(W-2*(inset+12)-gap-52)/5),pitch=cw+13;
+ const rowWidth=cw+4*pitch+gap;
+ const rowHeight=Math.max(...items.slice(0,5).map(a=>cw*a.pos.h/a.pos.w));
  const plate=document.createElement('div'),caption=document.createElement('div');
  const gold='#ffe098',tier=[0,0,1,1,2,2,2,3,3,4][pot.cat];
- plate.style.cssText='position:absolute;left:18px;right:18px;top:'+(mid-84)+'px;height:138px;box-sizing:border-box;border:2px solid #637997;border-radius:12px;opacity:0;overflow:hidden';
+ plate.style.cssText='position:absolute;left:'+((W-rowWidth)/2-inset)+'px;top:'+(mid-rowHeight/2-inset-legend)+'px;width:'+(rowWidth+2*inset)+'px;height:'+(rowHeight+2*inset+legend)+'px;box-sizing:border-box;border:2px solid #637997;border-radius:12px;opacity:0;overflow:hidden';
  caption.style.cssText='position:absolute;top:0;left:0;width:100%;height:30px;display:flex;align-items:center;justify-content:center;gap:13px;font:12px var(--font-hdr);color:'+gold+';text-shadow:0 2px #000';
  plate.append(caption);layer.prepend?.(plate);
  // The fixture boots mid-hand. Retire orphan sprites left by the initial bank view.
@@ -163,16 +170,18 @@ function makeScene(pot,r){
    el.style.pointerEvents=i<5?'auto':'none';
    if(i>=5){
     a.back=document.createElement('div');a.back.className='card back small';
-    a.back.style.cssText='position:absolute;left:0;top:0;width:30px;height:43px;transform-origin:center;visibility:hidden';
+    a.back.style.cssText='position:absolute;left:0;top:0;width:'+deck.w+'px;height:'+deck.h+'px;transform-origin:center;visibility:hidden';
     layer.append(a.back);
     continue
    }
    a.strong=i<[1,2,4,3,5,5,5,4,5,5][pot.cat];
    a.river=ordered[i].rank===game.board[4].rank&&ordered[i].suit===game.board[4].suit;
-   a.sheen=document.createElement('canvas');
-   a.sheen.width=24;a.sheen.height=34;
-   a.sheen.style.cssText='position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;opacity:0;image-rendering:pixelated';
-   a.ctx=a.sheen.getContext?.('2d');
+   a.sheen=document.createElement('div');
+   a.sheen.className='showdown-card-shine-clip';
+   a.sheen.style.inset='0';
+   a.streak=document.createElement('div');
+   a.streak.className='showdown-card-shine';
+   a.sheen.append(a.streak);
    el.append(a.sheen);
    a.shadow=el.style.boxShadow;
  }
@@ -196,7 +205,9 @@ function makeScene(pot,r){
    display(banner,'SHOWDOWN','',10);
  }
  const landing=()=>o.pick*5+o.travel+o.stagger*4+o.pause+100;
- const hold=()=>landing()+(o.finish===0?220:430+tier*84+(o.finish===2&&tier>0||tier===4?360:0));
+ const gilded=()=>o.finish===2&&tier>=3;
+ const sweepMs=()=>pot.cat===9?740:pot.cat===8?665:tier>=2?570:430;
+ const hold=()=>landing()+(o.finish?120+sweepMs()+(gilded()?220:0):220);
  const end=()=>hold()+o.read;
  const ease=u=>1-(1-clamp(u))**3;
  const soft=u=>u*u*(3-2*u);
@@ -236,9 +247,9 @@ function makeScene(pot,r){
    const flip=leave?0:clamp((u-.04)/.53);
    const side=flip>.5;
    el.style.visibility=side?'hidden':'visible';a.back.style.visibility=side?'visible':'hidden';
-   const node=side?a.back:el, width=side?30:pos.w,height=side?43:pos.h;
+   const node=side?a.back:el, width=side?deck.w:pos.w,height=side?deck.h:pos.h;
    const cx=mix(pos.x,x,p)-Math.sin(Math.PI*p)*32,cy=mix(pos.y,y,p)-Math.sin(Math.PI*p)*17;
-   node.style.transform='translate3d('+(cx-width/2)+'px,'+(cy-height/2)+'px,0) rotate('+angle+'deg) scale('+mix(pos.w,leave?32:30,p)/width+') scaleX('+Math.max(.02,Math.abs(Math.cos(flip*Math.PI)))+')';
+   node.style.transform='translate3d('+(cx-width/2)+'px,'+(cy-height/2)+'px,0) rotate('+angle+'deg) scale('+mix(pos.w,leave?32:deck.w,p)/width+') scaleX('+Math.max(.02,Math.abs(Math.cos(flip*Math.PI)))+')';
    node.style.filter='brightness('+(1-p*(leave?.37:.05))+')';
    if(!back&&u===1&&!a.landed){a.landed=true;paper(.12)}
  }
@@ -264,7 +275,7 @@ function makeScene(pot,r){
     a.glow=picked;
     if(!picked){el.style.boxShadow=a.shadow}
    }
-   if(picked)el.style.setProperty('box-shadow','0 0 0 '+(1.65/mix(1,59/pos.w,u))+'px '+(strong?'#ffd16a':'#65cf9a')+',0 4px #07101e','important');
+   if(picked)el.style.setProperty('box-shadow','0 0 0 '+(1.65/mix(1,cw/pos.w,u))+'px '+(strong?'#ffd16a':'#65cf9a')+',0 4px #07101e','important');
    if(!back&&picked&&!a.selected){
     a.selected=true;note(820+95*i,360+70*i,.047,.048,0,'triangle');paper(.065);
     if(i===0)face(r,lost?'smug1':'worried1')
@@ -281,45 +292,35 @@ function makeScene(pot,r){
    const bounce=back?0:Math.sin(Math.PI*clamp(contact/96));
    const press=back?0:Math.sin(Math.PI*clamp((age+54)/54));
    const pulse=back?0:Math.sin(Math.PI*clamp((t-final-i*22)/178));
-   const space=pot.cat===6?i<3?-5:7:0;
-   const x=W/2+(i-2)*72+space;
+   const space=i<3?-gap/2:gap/2;
+   const x=W/2+(i-2)*pitch+space;
    const y=mid+(rail?0:[2,-1,0,-1,2][i]);
    const height=lift*(flick?9:rail?6:22)+snap*6+bounce*2+pulse*(river?4:1.5);
    const cx=mix(pos.x,x,p)+dx+(rail?0:lift*(i%2?1:-1)*(flick?14:6));
    const cy=mix(pos.y,y,p)+dy-height+press*2;
    const rot=(rail?0:[-2.3,1,-.6,-1.5,2.2][i])*p+lift*(rail?0:flick?12:4)*(i%2?1:-1);
-   const scale=mix(1,59/pos.w,p)*(1+lift*.035+snap*.035+pulse*(river?.045:.012));
+   const scale=mix(1,cw/pos.w,p)*(1+lift*.035+snap*.035+pulse*(river?.045:.012));
    el.style.transform='translate3d('+(cx-pos.w/2)+'px,'+(cy-pos.h/2)+'px,0) rotate('+rot+'deg) scale('+scale+')';
    el.style.filter='drop-shadow(0 '+(height*.6/scale)+'px '+(1+height*.22)+'px #0007) brightness('+(1+snap*.15+pulse*.11)+')';
    foil(a,back?-1:t-final);
   }
  }
- // A discrete 24 x 34 reflection mask. Leave the base card and its ink intact.
+ // One continuous reflection in table coordinates, clipped by each card.
+ // Use the shipped rail's amber gradient and angle. Kickers catch less light.
  function foil(a,t){
-   const {ctx:c,i,sheen}=a;
-   if(!c||!a.strong||!o.finish||t<0){sheen.style.opacity=0;return}
-   const off=pot.cat===2?Math.floor(i/2)*148:pot.cat===6?(i<3?0:183):pot.cat===5?0:i*(tier>=3?80:45);
-   const age=t-off,second=age>=365&&(tier===4||o.finish===2&&tier>0);
-   const u=(age-(second?365:0))/(second?255:tier===0?201:309);
-   if(u<0||u>=1){sheen.style.opacity=0;return}
+   const {i,sheen,streak,pos,strong}=a;
+   const u=(t-120)/sweepMs();
+   if(!o.finish||u<0||u>=1){sheen.style.opacity=0;return}
    if(!a.rang&&i===0){a.rang=true;note(1318,1568,.13,.016)}
-   const frame=Math.floor(u*24)+(second?24:0);
-   if(frame===a.frame)return;
-   a.frame=frame;c.clearRect(0,0,24,34);
-   sheen.style.opacity=(second?.58:1)*(tier===0?.62:.92);
-   const col=Math.floor((second?1-u:u)*48)-20;
-   for(let y=0;y<34;y++){
-    const x=col+Math.floor((33-y)/2);
-    c.fillStyle='#9ddcff55';c.fillRect(x-2,y,2,1);
-    c.fillStyle='#fff';c.fillRect(x,y,second?1:2,1);
-    c.fillStyle='#ffcd675c';c.fillRect(x+2,y,1,1);
-    if((y*5+i)%9===0){c.fillStyle='#fff';c.fillRect(x-4,y,1,1)}
-   }
-   if(tier>=3||o.finish===2){
-    const x=i%2?5:18,y=i%2?25:7;
-    const radius=Math.round(Math.sin(u*Math.PI)*(tier===4?4:2));
-    c.fillStyle='#fff';c.fillRect(x-radius,y,radius*2+1,1);c.fillRect(x,y-radius,1,radius*2+1)
-   }
+   const front=mix(-38,rowWidth+20,u), local=front-i*pitch-(i>=3?gap:0);
+   const scale=pos.w/cw;
+   streak.style.width=20*scale+'px';
+   streak.style.transform='translate3d('+local*scale+'px,0,0) skewX(-12deg)';
+   streak.style.opacity=strong?(tier===0?.73:.92):.43;
+   sheen.style.opacity=1;
+   const strength=pot.cat===9?.53:pot.cat===8?.41:.29;
+   const goldWash=gilded()&&strong?strength*Math.sin(Math.PI*u)*clamp((front+24)/60):0;
+   sheen.style.background=goldWash?'linear-gradient(135deg,rgba(255,222,122,'+goldWash+'),rgba(255,182,40,'+goldWash*.82+'),rgba(255,237,161,'+goldWash+'))':'none';
  }
 
  async function gather(){
@@ -330,15 +331,15 @@ function makeScene(pot,r){
     const b=center(n),d=i*39/speed,flat=i<items.length-5;
     const back=document.createElement('div');
     back.className='card back small';
-    back.style.cssText='position:absolute;width:30px;height:43px;left:0;top:0;visibility:hidden;transform-origin:center';
+    back.style.cssText='position:absolute;width:'+deck.w+'px;height:'+deck.h+'px;left:0;top:0;visibility:hidden;transform-origin:center';
     layer.append(back);
-    const at=(x,y,w,flip)=>'translate3d('+(x-15)+'px,'+(y-21.5)+'px,0) scale('+w/30+') scaleX('+flip+')';
+    const at=(x,y,w,flip)=>'translate3d('+(x-deck.w/2)+'px,'+(y-deck.h/2)+'px,0) scale('+w/deck.w+') scaleX('+flip+')';
     const dur=(flat?208:355)/speed;
     if(!flat)n.animate([{scale:'1 1'},{scale:'.01 1'}],{duration:105/speed,delay:d,fill:'forwards',easing:'ease-in'});
     return new Promise(done=>setTimeout(()=>{
       n.style.visibility='hidden';back.style.visibility='visible';
       if(i%2===0)paper(.124);
-      const anim=back.animate([{transform:at(b.x,b.y,b.w,flat?1:.02)},{transform:at(mix(b.x,deck.x,.25),mix(b.y,deck.y,.25)-14,mix(b.w,30,.26),1),offset:.31},{transform:at(deck.x,deck.y-i*.35,30,1)}],{duration:dur,easing:'cubic-bezier(.35,.02,.16,1)',fill:'forwards'});
+      const anim=back.animate([{transform:at(b.x,b.y,b.w,flat?1:.02)},{transform:at(mix(b.x,deck.x,.25),mix(b.y,deck.y,.25)-14,mix(b.w,deck.w,.26),1),offset:.31},{transform:at(deck.x,deck.y,deck.w,1)}],{duration:dur,easing:'cubic-bezier(.35,.02,.16,1)',fill:'forwards'});
       anim.finished.then(()=>{note(196,78,.052,.049);done()})
     },d+(flat?0:105/speed)))
   });

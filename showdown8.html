@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker Faces · Machine · Finale</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Poker Faces · Machine · Gold sweep</title>
 <style>
 /*fonts*/
 *{box-sizing:border-box}body{background:#170d12;color:#fff0cf;margin:0;font:500 16px 'Pixelify Sans',monospace;overflow:hidden}main{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:460px;margin:auto;display:flex;flex-direction:column}iframe{border:0;width:100%;flex:1;height:0}nav,footer,.row{display:flex;gap:4px;padding:4px;background:#301824}button,select{font:inherit;background:#522839;color:inherit;border:1px solid #986053;border-bottom:3px solid #240d18;border-radius:4px;min-height:44px;flex:1;min-width:0;touch-action:manipulation;cursor:pointer}button:active{translate:0 2px}.on,#go,button[aria-pressed=true]{background:#ffc762;color:#331820;border-color:#ffd982 #d49949 #874728}
@@ -22,8 +22,8 @@ small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:
 #close{font-size:23px}#again{flex:1}
 </style>
 <style>summary{cursor:pointer;padding:14px 0;color:#8ddaff;border-top:1px solid #2c435b}details{margin:0}#again{font-size:14px}</style><div id=window><main><iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main><button id=menu aria-label="Lab controls"><span>LAB</span></button></div>
-<dialog><header><div><small>POKER FACES / 08</small><h1>Machine · Finale</h1></div><button id=close aria-label=Close>×</button></header>
-<article><small>Card finish</small><section><button data-v=S>Outline</button><button data-v=D>Pixel foil</button><button data-v=M>Premium</button></section><p id=hint></p>
+<dialog><header><div><small>POKER FACES / 08</small><h1>Machine · Gold sweep</h1></div><button id=close aria-label=Close>×</button></header>
+<article><small>Card finish</small><section><button data-v=S>Outline</button><button data-v=D>Sweep</button><button data-v=M>Premium</button></section><p id=hint></p>
 <label>Hand<select id=kind><option>High card</option><option>One pair</option><option>Two pair</option><option>Three of a kind</option><option>Straight</option><option>Flush</option><option selected>Full house</option><option>Four of a kind</option><option>Straight flush</option><option>Royal flush</option></select></label>
 <label>Winner<select id=winner><option>You</option><option>Tony</option></select></label>
 <label>Pot<select id=pot><option>Ordinary · 160</option><option selected>All-in · 1,600</option></select></label>
@@ -34,9 +34,9 @@ small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:
 <script>
 const $=s=>document.querySelector(s),sheet=$('dialog'),frame=$('iframe');
 let mode='S',sound=true,rate=1,context,serial=0;
-const hints={S:'Thin gold for the combination, green for supporting cards.',D:'One stepped reflection across the scoring cards.',M:'A second glint and brighter pixel highlights on stronger hands.'};
+const hints={S:'Thin gold for the combination, green for supporting cards.',D:'The original amber streak travels across all five cards.',M:'Classic sweep, with a brief gold finish from four of a kind upwards.'};
 function preset(m){mode=m}
-preset('D');
+preset('M');
 window.lab={preview:true,hand:2,kind:2,mode:'A',sound:false};
 function progress(){}
 function options(){
