@@ -5,7 +5,7 @@ const shim=read('js/showdown-lab-host.js').split('const SHIM = '+String.fromChar
 const script=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'\n</script>';
 let html=read('index.html').replace(/<script id="pwa-service-worker">[\s\S]*?<\/script>/,'')
 .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]+>/g,'')
-.replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,(_,p)=>'<style>'+read(p)+'</style>')
+.replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,(_,p)=>'<style>'+read(p).replace(/env\(safe-area-inset-top(?:,\s*0px)?\)/g,'59px').replace(/env\(safe-area-inset-bottom(?:,\s*0px)?\)/g,'34px')+'</style>')
 .replace(/<script src="([^"?]+)[^"]*"><\/script>/g,(_,p)=>script(read(p)))
 .replace('<head>',()=>'<head>'+script(shim+'\nconst labAudio=parent.lab.context;if(labAudio)window.AudioContext=window.webkitAudioContext=function(){return labAudio}'))
 .replace('</body>',()=>script(read('js/card-motion.js'))+'</body>');

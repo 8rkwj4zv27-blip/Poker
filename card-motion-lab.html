@@ -7,9 +7,22 @@
 <style>
 main{max-width:430px}nav button{font-size:15px}nav button:last-child{flex:.8}dialog{max-width:430px}article{padding:0 15px 8px}section{grid-template-columns:repeat(3,1fr)}section button{text-align:center;padding:0}label{justify-content:space-between;border-top:1px solid #643942;padding:5px 0}select{max-width:56%;padding-left:8px}footer{padding:8px 14px 14px}#again{flex:1.2}#hint{min-height:42px;color:#ffe2aa}header{padding:16px}
 </style>
-<main><nav><button data-v=S>Stage</button><button data-v=D>Duel</button><button data-v=M>Machine</button><button id=again>Replay</button><button id=menu>Tune</button></nav>
-<iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main>
-<dialog><header><div><small>POKER FACES / 04</small><h1>The showdown</h1></div><button id=close aria-label=Close>×</button></header>
+<style>
+html,body{height:100%;background:#0b101b}
+#window{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+main{width:430px;height:932px;position:absolute;inset:auto;margin:0;transform-origin:top left;display:block}
+iframe{display:block;width:430px;height:932px}
+#menu{position:absolute;right:0;top:49%;height:56px;width:44px;background:transparent;border:0;padding:0;display:flex;justify-content:end;align-items:center}
+#menu span{writing-mode:vertical-rl;background:#122434;color:#91d9ff;padding:9px 5px;font:9px 'Press Start 2P',monospace;letter-spacing:1px;border-radius:4px 0 0 4px;border:1px solid #396178;border-right:0;box-shadow:0 3px #070c15}
+#message{color:#b3e3fb;background:#0b101b;top:15px}
+dialog,header,footer,.row{background:#142235;color:#eaf2ee}dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-color:#365975;overscroll-behavior:contain}
+button,select{background:#233955;border-color:#42617f #344967 #0a1321}
+button[aria-pressed=true],#go,.on{background:#75cff2;border-color:#a2e2ff #4796bc #245173;color:#071a29}
+small,#hint{color:#9adbf9}label{border-color:#2c435b}#help{font-size:14px;color:#b6c8df}
+#close{font-size:23px}#again{flex:1}
+</style>
+<div id=window><main><iframe title="Poker Faces" allow=autoplay></iframe><div id=message role=status></div></main><button id=menu aria-label="Lab controls"><span>LAB</span></button></div>
+<dialog><header><div><small>POKER FACES / 05</small><h1>The showdown</h1></div><button id=close aria-label=Close>×</button></header>
 <article><section><button data-v=S>Stage</button><button data-v=D>Duel</button><button data-v=M>Machine</button></section><p id=hint></p>
 <label>Hand<select id=kind><option>One pair</option><option>Straight</option><option selected>Full house</option><option>Four of a kind</option></select></label>
 <label>Winner<select id=winner><option>You</option><option>Tony</option></select></label>
@@ -17,8 +30,8 @@ main{max-width:430px}nav button{font-size:15px}nav button:last-child{flex:.8}dia
 <label>River<select id=river><option>Direct</option><option>Odds &amp; suspense</option></select></label>
 <label>Collection<select id=action><option value=Press>Award key</option><option value=Touch>Tap or sweep</option><option value=Auto>Automatic</option></select></label>
 <div class=row><button id=audio>Sound</button><button id=slow>Half speed</button><button id=base>Original</button></div>
-<p id=help>Switch views at the result to compare the same hand.</p></article>
-<footer><button id=go>Play hand</button></footer></dialog>
+<p id=help>Open LAB at the result to try another view.</p></article>
+<footer><button id=again>Replay</button><button id=go>Play hand</button></footer></dialog>
 <script>
 const $=s=>document.querySelector(s),sheet=$('dialog'),frame=$('iframe');
 let mode='S',sound=true,rate=1,context,serial=0;
@@ -34,8 +47,8 @@ function paint(){
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
  $('#hint').textContent=hints[mode];$('#audio').textContent=sound?'Sound on':'Muted';
  $('#slow').classList.toggle('on',rate<1);$('#base').classList.toggle('on',mode==='A');
- $('#go').textContent=same()?'Replay reveal':'Play hand';
- $('#help').textContent=$('#action').value==='Touch'?'Tap a winning card or sweep down to collect.':'Switch views at the result to compare the same hand.';
+ $('#again').hidden=!serial;$('#go').textContent=same()?'Replay reveal':'Play hand';
+ $('#help').textContent=$('#action').value==='Touch'?'Tap a winning card or sweep down to collect.':'Open LAB at the result to try another view.';
 }
 function play(){
  sheet.close();try{context?.close();context=new (window.AudioContext||window.webkitAudioContext)();const resume=context.resume.bind(context);context.resume=()=>sound?resume():Promise.resolve();if(sound)context.resume();else context.suspend()}catch{context=null}
@@ -49,10 +62,20 @@ function apply(){
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{mode=b.dataset.v;if(sheet.open)paint();else apply()});
 $('#go').onclick=apply;$('#again').onclick=play;$('#base').onclick=()=>{mode='A';paint()};
 sheet.onchange=paint;
-$('#menu').onclick=()=>{mode=lab.mode;lab.paused=true;paint();sheet.showModal()};
-$('#close').onclick=()=>{if(!serial)return play();sheet.close();lab.paused=false;mode=lab.mode;paint()};
+$('#menu').onclick=()=>{if(serial)mode=lab.mode;lab.paused=true;paint();sheet.showModal()};
+$('#close').onclick=()=>{sheet.close();if(!serial)return;lab.paused=false;mode=lab.mode;paint()};
 sheet.oncancel=e=>{e.preventDefault();$('#close').click()};
 $('#audio').onclick=()=>{sound=!sound;lab.mute?.(sound);if(sound)context?.resume();else context?.suspend();paint()};
 $('#slow').onclick=()=>{rate=rate===1?.5:1;paint()};
-frame.src='game.html';paint();sheet.showModal();
+// Reserve the phone geometry inside the frame. Fit only the playable area to the browser.
+const viewport=$('#window'),cabinet=$('main');
+function fit(){
+ const w=viewport.clientWidth,h=viewport.clientHeight;
+ const scale=Math.min(w/430,h/852,1);
+ const x=(w-430*scale)/2,y=h>=932*scale?(h-932*scale)/2:(h-852*scale)/2-64*scale;
+ cabinet.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ $('#menu').style.right=x+'px';
+}
+new ResizeObserver(fit).observe(viewport);fit();
+frame.src='game.html';paint();
 </script></html>

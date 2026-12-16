@@ -25,12 +25,14 @@ async function run(){
  if(!BUILD_VERSION.includes('0.71.4-dev'))throw Error('Unexpected build');
  L.version=BUILD_VERSION;
  TableIntro.uninstall();if(typeof HomeBoot!=='undefined')HomeBoot.finish();
- settings.sound=L.sound;settings.autoDeal=false;settings.review=false;
+ settings.theme='midnight';settings.sound=L.sound;settings.autoDeal=false;settings.review=false;
  L.mute=on=>{L.sound=on;settings.sound=on;CoinWorld.OPT.sound=on?'on':'off'};
  const random=Math.random;let seed=812;
  Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const g=startSinglePlayerRun({opponentCount:3,deferHand:true});
+ const g=startSinglePlayerRun({opponentCount:4,deferHand:true});
  Math.random=random;
+ // Only the fixture uses a three-opponent field. Rebuild using the game's native seat map.
+ if(g.players.length===5){g.players.pop();initSeats()}
  const [me,,r]=g.players;
  const stake=[20,80,800,800][H], start=big?800:1000;
  Object.assign(g,{handNumber:1,phase:big?'turn':H?'river':'preflop',over:false,_transitioning:false,_humanCardsVisible:true,
@@ -57,7 +59,7 @@ async function run(){
  if(big)g.handActions=[{id:r.id,name:r.name,action:'allin',street:'turn',amount:stake},{id:me.id,name:me.name,action:'call',street:'turn',amount:stake}];
  render();CoinTable.layout();CoinTable.restyleBank();
  parent.document.getElementById('message').textContent='';
- if(L.preview)return;
+ if(L.preview){setBanner('OPEN LAB TO PLAY');return}
  if(L.mode!=='A')direct(r);
  else if(L.loop){const auto=setInterval(()=>{if(key.onclick&&key.getBoundingClientRect().width){clearInterval(auto);key.click()}},1100)}
  setBanner(big?'All in · one card to come':H?'River · called':'Last to act');
@@ -144,7 +146,8 @@ function makeScene(pot,r){
   const panel=id('hand-strength'),banner=id('banner'),contents=[panel.innerHTML,banner.innerHTML];
   
   const top=chips.y-chips.h*.5;
-  const unit=Math.min(W/430,top/365,1.14);
+  const rim=id('felt').getBoundingClientRect().top;
+  const span=top-rim,unit=Math.min(W/430,span/365,1.14);
   const texts=[];
   function line(content,x,y,size,color,delay,max=.94){
    const n=document.createElement('div');
@@ -159,28 +162,28 @@ function makeScene(pot,r){
    texts.splice(0).forEach(([n])=>n.remove());
    const stage=mode==='S',duel=mode==='D';
    seatX=stage?W*.194:duel?W*.15:opp.x;
-   seatY=stage?top*.205:duel?top*.204:opp.y;
-   seatScale=stage?Math.min(.88,top*.31/opp.h):duel?Math.min(.86,top*.35/opp.h):1;
-   mid=top*(stage?.802:duel?.807:.814);
-   width=Math.min(W*(stage?.177:duel?.147:.137),top*(stage?.203:.173));
+   seatY=stage?rim+span*.205:duel?rim+span*.222:opp.y;
+   seatScale=stage?Math.min(.88,span*.31/opp.h):duel?Math.min(.82,span*.31/opp.h):1;
+   mid=rim+span*(stage?.802:duel?.807:.814);
+   width=Math.min(W*(stage?.177:duel?.147:.137),span*(stage?.203:.173));
    loseX=stage?W*.635:duel?W*(lost?.756:.395):lost?cx:opp.x;
-   loseY=stage?top*.135:duel?top*.112:lost?dock-12:opp.y+opp.h/2+26;
+   loseY=stage?rim+span*.135:duel?rim+span*.127:lost?dock-12:opp.y+opp.h/2+26;
    if(stage){
-    line((lost?'YOU':r.name.toUpperCase())+'  /  '+beaten,loseX,top*.265,11,cream,130,.67);
-    line(lower,loseX,top*.325,8,gold,205,.62);
-    line(who,cx,top*.486,23,gold,400);
-    line(title,cx,top*.583,14,cream,515);
+    line((lost?'YOU':r.name.toUpperCase())+'  /  '+beaten,loseX,rim+span*.265,11,cream,130,.67);
+    line(lower,loseX,rim+span*.325,8,gold,205,.62);
+    line(who,cx,rim+span*.486,23,gold,400);
+    line(title,cx,rim+span*.583,14,cream,515);
    }else if(duel){
-    line(r.name.toUpperCase(),W*.395,top*.23,10,lost?gold:cream,60,.24);
-    line('YOU',W*.756,top*.23,10,lost?cream:gold,80,.25);
-    line(their,W*.395,top*.301,10,lost?gold:cream,150,.274);
-    line(yours,W*.756,top*.301,10,lost?cream:gold,190,.32);
-    line('VS',W*.57,top*.224,8,gold,140);
-    line(winner.hand.map(c=>c.rank+c.suit).join(' '),W*(lost?.395:.756),top*.115,11,cream,110,.27);
-    line(who,cx,top*.468,20,gold,450);
-    line(title+'  /  '+detail,cx,top*.572,10,cream,530);
+    line(r.name.toUpperCase(),W*.395,rim+span*.23,10,lost?gold:cream,60,.24);
+    line('YOU',W*.756,rim+span*.23,10,lost?cream:gold,80,.25);
+    line(their,W*.395,rim+span*.301,10,lost?gold:cream,150,.274);
+    line(yours,W*.756,rim+span*.301,10,lost?cream:gold,190,.32);
+    line('VS',W*.57,rim+span*.224,8,gold,140);
+    line(winner.hand.map(c=>c.rank+c.suit).join(' '),W*(lost?.395:.756),rim+span*.115,11,cream,110,.27);
+    line(who,cx,rim+span*.468,20,gold,450);
+    line(title+'  /  '+detail,cx,rim+span*.572,10,cream,530);
    }else{
-    line(who,lost?cx:W*.735,top*.593,14,gold,355);
+    line(who,lost?cx:W*.735,rim+span*.593,14,gold,355);
    }
    const fy=(chips.y+dock)*.5+14*unit;
    if(!lost||stage||duel)line(stage?detail:duel?(lost?'YOU':r.name.toUpperCase())+'  /  '+lower:title,cx,Math.min(dock-24,fy+14*unit),11,cream,695,.51);
