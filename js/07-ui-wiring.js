@@ -2280,6 +2280,7 @@ function doLeaveTable(){
   DealFX.cancelAll();
   cancelAllCardTurns();
   endQuickResolve();   // also releases any AI think wait still pending
+  if (typeof WinningHand !== "undefined") WinningHand.reset();
   closeOverlays();
   hideResultCard();
   if (game){

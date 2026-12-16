@@ -574,6 +574,10 @@ BUST replay on the table in view (`KoFx.lab`, presentation only) and can
 be pressed over and over; REAL K.O. / REAL BUST play an actual hand. Not
 loaded by the game.
 
+## `js/winning-hand.js`
+
+Showdown calls present on the main contested pot. The plate uses the resolved cards and shared audio. DealerDeck collects after payout. Split pots, side pots and reduced motion retain the original rail.
+
 ## `css/showdown.css` + `js/showdown.js` — Showdown (live, v0.42.0)
 
 The end of a hand, the owner's order from `showdown-lab.html` (recorded in

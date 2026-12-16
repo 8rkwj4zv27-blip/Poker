@@ -54,7 +54,7 @@ function measure(){
   if (!clock || !vis(clock)) out.push('no event clock on the felt');
   else {
     const c = box(clock);
-    parts('.seat, .ec-square, .ct-tray, .dealer-station, #coach-station, .pot-area:not(.hidden)')
+    parts('.seat, .ec-square, #board, #board .card, .ct-tray, .dealer-station, #coach-station, .pot-area:not(.hidden)')
       .forEach(n => { if (meet(c, box(n))) out.push('the event clock covers ' + name(n)); });
     const f = box(felt);
     if (c.x < f.x - 1 || c.y < f.y - 1 || c.x + c.w > f.x + f.w + 1 || c.y + c.h > f.y + f.h + 1) out.push('the event clock is off the felt');

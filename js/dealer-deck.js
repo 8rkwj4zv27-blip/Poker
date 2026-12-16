@@ -680,7 +680,15 @@ const DealerDeck = (() => {
       await wait(130 * speedMult());
     }
   }
+  // Use the normal return path from the winning plate and stack. The next
+  // hand must not collect a second copy from the hidden board.
+  async function collectVerdict(cards){
+    await Promise.all(cards.map((el,i) => collect(el, i * 39 * speedMult())));
+    setCount(52);
+    await squareUp();
+  }
   async function muckCards2(){
+    if (document.body.classList.contains('wh-gathered')) return;
     if (!live() || !deck()) return orig.muckCards.apply(this, arguments);
     const g = game;
     const board = Array.from(($el('board') || { children:[] }).children);
@@ -865,7 +873,7 @@ const DealerDeck = (() => {
       return ok;
     } finally { target.style.visibility = vis; setCount(Math.min(52, count + 1)); }
   }
-  const api = { DEFAULTS, BACKS, POINTS, apply, install, preview,
+  const api = { collectVerdict, DEFAULTS, BACKS, POINTS, apply, install, preview,
     get flightFor(){ return flightFor; }, set flightFor(fn){ flightFor = typeof fn === 'function' ? fn : null; },
     get order(){ return Object.assign({}, O); }, get count(){ return count; } };
   return api;

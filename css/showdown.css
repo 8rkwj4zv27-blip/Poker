@@ -122,3 +122,12 @@
   .sd-dipper{ display:none; }
   .sd-peek, .sd-lift, #console-face-award.sd-lit .btn-award-console:disabled, #hud-frame.sd-hum, .ct-tray .sd-heatbed.sd-flash{ animation:none; }
 }
+
+/* Winning cards remain separate from the board that the engine repaints. */
+.wh-stage{ position:fixed; inset:0; margin:auto; pointer-events:none; z-index:60; }
+.wh-source,.wh-gathered #board .card,.wh-gathered .seat-cards .card,
+.wh-showing #event-clock{ visibility:hidden!important; }
+.wh-plate span+span{ border-left:2px solid #52617d; padding-left:12px; }
+.wh-plate span{ white-space:nowrap; }
+body:has(.scrim.open, #confirm-dialog:not(.hidden), #table-screen.hidden) > .wh-stage{ display:none; }
+body:has(#showdown-inspection-lane) #event-clock{ visibility:hidden; }
