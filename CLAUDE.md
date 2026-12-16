@@ -76,15 +76,16 @@ check the lab as usual, then:
 Still commit and push the lab to the branch as before; the link is how the
 owner looks at it.
 
-**Build every lab phone-first** (the owner looks at labs on their phone,
-in the Claude app): the game full screen in one frame, no mock phone frame,
-and the lab's controls running *inside* the game (a small TUNE key and a
-bottom sheet, 44px+ tap targets). Declare what goes into the game copy in
-the lab page as `<script type="application/json" id="lab-inject">`
-(`{"css":[...],"js":[...]}`): the bundler then bakes `game.html` with it,
-so the published link never builds a nested srcdoc copy (that failed in the
-app on a phone). `showdown-lab.html` + `js/showdown-lab-host.js` +
-`js/showdown-lab.js` are the pattern to copy. Check it in an emulated iPhone
+**Every lab uses the approved Round 5 phone layout** (16 Dec 2026).
+Use card-motion-lab.html and validation/tools/build-card-motion.cjs as the
+reference. Keep one 430 × 932 game viewport with the iPhone 15 Pro Max
+insets (59 top, 34 bottom). Fit the playable area uniformly to available
+space on phone and desktop. No mock phone surround or permanent toolbar.
+One floating LAB/TUNE edge tab opens a bottom sheet with 44px or larger
+targets, replay and a few curated presets. Opening or closing it must leave
+the felt, cards, dashboard and action keys at identical coordinates.
+Serve a separate game.html with isolated saves. Avoid nested srcdoc.
+Check both full and reduced browser heights against the production reference. Check it in an emulated iPhone
 with real touch (`validation/tools/touch-harness.js`) before sending.
 
 ## Handover note (read first, update last)
