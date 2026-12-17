@@ -743,6 +743,19 @@ function careerRequirementMetByWin(requirement, stake){
   return false;
 }
 
+// The album contains counters only. Ignore unknown designs and malformed records.
+function normalizeSeriesAlbum(raw){
+  const album = {};
+  for (const ev of SERIES_ONE.events){
+    const rec = raw?.[ev.id];
+    if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+    const played = normalizeCareerCounter(rec.played);
+    const best = normalizeCareerCounter(rec.best);
+    album[ev.id] = { played, won:Math.min(played,normalizeCareerCounter(rec.won)),
+      best:best <= ev.playerCount ? best : 0, winnings:normalizeCareerCounter(rec.winnings) };
+  }
+  return album;
+}
 function migrateCareer(raw){
   if (!raw || typeof raw !== 'object') return defaultCareer();
   const migrated = defaultCareer();
@@ -794,6 +807,7 @@ function migrateCareer(raw){
   }
   applyEquivalentUnlocks(migrated.unlocks);
   // The cards the player owns survive any repair of the rest of the save.
+  if (raw.series01) migrated.series01 = normalizeSeriesAlbum(raw.series01);
   const invitations = normalizeCareerInvitations(raw.invitations);
   if (invitations.length) migrated.invitations = invitations;
   const packets = normalizeCareerPackets(raw.packets);
@@ -827,6 +841,10 @@ let career = (function(){
   // A damaged card list is cleaned once; a save without one stays untouched.
   else if (raw){
     let dirty = false;
+    if (raw.series01 !== undefined){
+      const clean = normalizeSeriesAlbum(raw.series01);
+      if (JSON.stringify(clean) !== JSON.stringify(raw.series01)){ raw.series01 = clean; dirty = true; }
+    }
     if (raw.invitations !== undefined){
       const clean = normalizeCareerInvitations(raw.invitations);
       if (JSON.stringify(clean) !== JSON.stringify(raw.invitations)){ raw.invitations = clean; dirty = true; }
@@ -857,6 +875,7 @@ function normalizeCareerInvitation(raw){
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
   const event = careerEventById(raw.eventId);
   if (!isCareerInvitation(event) || !CAREER_INVITATION_RARITIES.includes(raw.rarity)) return null;
+  if (event.tier !== undefined && raw.rarity !== event.rarity) return null;
   return {
     id:raw.id, eventId:event.id, rarity:raw.rarity,
     roster:normalizeCareerRoster(raw.roster, event),
@@ -893,7 +912,14 @@ function setCareerTray(list){
   saveCareer();
   return tray;
 }
-function careerInvitationById(id){ return careerInvitations().find(card=>card.id === id) || null; }
+function careerInvitationById(id){
+  const held = careerInvitations().find(card=>card.id === id);
+  if (held) return held;
+  if (typeof id !== 'string' || !id.startsWith('replay:')) return null;
+  const ev=careerEventById(id.slice(7));
+  if (ev?.tier === undefined || !career.series01?.[ev.id] || careerInvitations().some(c=>c.eventId===ev.id)) return null;
+  return { id, eventId:ev.id, rarity:ev.rarity, replay:ev.replay };
+}
 
 /* A new card for an event: its opponents are drawn now, so the face shows
    the people you'll play. Saves nothing. */
@@ -942,6 +968,7 @@ function normalizeCareerPackets(value){
 function careerPackets(){ return Array.isArray(career.packets) ? career.packets : []; }
 function careerPacketById(id){ return careerPackets().find(packet=>packet.id === id) || null; }
 function careerCheapestPacket(){
+  if (!NEW_CAREER) return CAREER_PACKETS.house.price;
   return Math.min(...Object.values(CAREER_PACKETS).map(p=>p.price).filter(price=>price > 0));
 }
 function rollCareerRarity(table, random){
@@ -955,13 +982,26 @@ function rollCareerPacket(kind, random){
   const def = CAREER_PACKETS[kind];
   if (!def) return null;
   const rnd = typeof random === 'function' ? random : Math.random;
-  const cards = (def.fixed || []).map(id=>careerEventById(id)).filter(Boolean)
+  const series = SERIES_ONE.packets[kind];
+  const free = NEW_CAREER && (kind === 'starter' || kind === 'pity');
+  const seen = new Set(Object.keys(career.series01 || {}));
+  careerPackets().forEach(p=>p.cards.forEach(c=>seen.add(c.eventId)));
+  const cards = (free ? (kind === 'starter' ? ['s01-1-0','s01-4-0','s01-13-0'] : []) : def.fixed || []).map(id=>careerEventById(id)).filter(Boolean)
     .map(event=>makeCareerInvitation(event, event.rarity));
   def.slots.forEach(table=>{
     const rarity = rollCareerRarity(table, rnd);
-    const pool = CAREER_INVITATION_EVENTS.filter(event=>event.rarity === rarity);
+    let pool = series || free
+      ? SERIES_ONE.events.filter(ev=>ev.rarity===rarity && (!series?.pool || series.pool.includes(ev.index)))
+      : CAREER_INVITATION_EVENTS.filter(event=>event.rarity === rarity);
+    if (kind === 'collector'){
+      const missing = SERIES_ONE.events.filter(ev=>!seen.has(ev.id));
+      if (missing.length){
+        const same = missing.filter(ev=>ev.rarity===rarity);
+        pool = same.length ? same : missing;
+      }
+    }
     const event = pool[Math.floor(rnd() * pool.length)] || pool[0];
-    if (event) cards.push(makeCareerInvitation(event, rarity));
+    if (event){ seen.add(event.id); cards.push(makeCareerInvitation(event, event.rarity)); }
   });
   // ids made in the same millisecond still differ
   cards.forEach((card, i)=>{ card.id += '-' + i; });
@@ -992,6 +1032,11 @@ function openCareerPacket(id){
   const packet = careerPacketById(id);
   if (!careerInvitationsOpen() || !packet) return null;
   if (careerInvitations().length + packet.cards.length > CAREER_INVITATIONS_LIMIT) return null;
+  packet.cards.forEach(card=>{
+    if (careerEventById(card.eventId)?.tier === undefined) return;
+    career.series01 ||= {};
+    career.series01[card.eventId] ||= { played:0, won:0, best:0, winnings:0 };
+  });
   career.invitations = careerInvitations().concat(packet.cards);
   career.packets = careerPackets().filter(other=>other.id !== id);
   saveCareer();
@@ -1029,11 +1074,14 @@ function careerHubArrivals(){
 
 /* Plays one card: it leaves the collection and its event becomes active in
    ONE felt.career write, so no crash can lose a card or play one twice. */
-function playCareerInvitation(id){
+function playCareerInvitation(id, confirmedFee = 0){
   if (!careerCanPlayInvitation(id)) return false;
   const card = careerInvitationById(id);
   const event = careerEventById(card.eventId);
+  if (card.replay && (confirmedFee!==card.replay || career.bankroll<card.replay)) return false;
   const snapshot = careerEventSnapshot(event);
+  if (card.replay) career.bankroll -= card.replay;
+  if (career.series01?.[event.id]) career.series01[event.id].played++;
   career.active = withCareerRoster({ eventId:snapshot.id, snapshot }, card.roster || generateCareerRoster(event));
   career.active.invitationId = card.id;
   career.invitations = careerInvitations().filter(other=>other.id !== id);
@@ -1386,6 +1434,12 @@ function settleCareerEvent(result){
   // A shared first place is a cash, not an outright win.
   const won = !settlement.forfeit && settlement.place === 1 && settlement.tie === 1;
   const invitation = isCareerInvitation(stake);
+  const stats = career.series01?.[stake.id];
+  if (stats){
+    if (won) stats.won++;
+    stats.winnings += prize;
+    if (!settlement.forfeit && (!stats.best || settlement.place<stats.best)) stats.best=settlement.place;
+  }
   const firstChampionship = won && stake.id === INVITATIONAL_EVENT_ID && !career.champion;
   const outcome = settlement.forfeit ? 'forfeit'
     : won ? 'win'

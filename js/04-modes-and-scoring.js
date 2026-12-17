@@ -541,7 +541,58 @@ const CAREER_INVITATION_EVENTS = Object.freeze([
   })
 ]);
 // an invitation's rarity says how scarce it is; it never changes the prize
-const CAREER_INVITATION_RARITIES = Object.freeze(['common','uncommon','rare','legendary']);
+// Stable indices match the five 4-by-5 face atlases. Series 01 uses the
+// existing seated formats until individual event rules ship.
+const SERIES_ONE = (() => {
+  const tiers = ['common','uncommon','rare','superrare','legendary'];
+  const names = ['On Thin Ice','Last Orders','Dead Money','Short Stack','Sweet Pair',
+    'Cat Burglar','Golden Hour','The River','After Hours','The Crown','Burn Card',
+    'Double or Nothing','The Bubble','Full House','Shark Tank','Cold Streak',
+    'All In','Dark Horse','The Penthouse','House of Cards'];
+  const bases = [6,2,8,0,3,4,5,7,2,3,6,3,8,1,8,0,6,3,7,1];
+  const bands = [[50,60,75,90,100,125,150],[150,175,200,250,300,350,400],
+    [400,500,600,750,900,1000,1250],[1250,1500,1750,2000,2500,3500,5000],
+    [5000,6000,7500,9000,11000,15000,25000]];
+  const values = [2,1,3,0,0,2,4,4,2,5,3,1,4,0,3,2,4,3,6,5];
+  const events = names.flatMap((title, index) => tiers.map((rarity,tier) => {
+    const base = CAREER_INVITATION_EVENTS[bases[index]];
+    const prize = bands[tier][values[index]];
+    const event = { ...base, id:'s01-'+index+'-'+tier, index, tier, rarity,
+      title:title.toUpperCase(), name:title.toUpperCase(), prize, payouts:Object.freeze([prize]),
+      skill:Math.min(90, base.skill + tier*11), replay:Math.ceil(prize*1.15/base.playerCount/5)*5 };
+    delete event.chipBonus;
+    if ([3,5,16].includes(index)) event.stack=250;
+    return Object.freeze(event);
+  }));
+  const odds = (...weights) => Object.fromEntries(weights.map((w,i)=>[tiers[i],w]).filter(pair=>pair[1]));
+  const standard=odds(700,230,60,9,1), enhanced=odds(0,700,250,45,5),
+    rare=odds(0,0,80,18,2), superRare=odds(0,0,0,90,10), gold=odds(0,0,0,0,1);
+  const mixed=odds(475,365,130,27,3);
+  const five = dist => Array(5).fill(dist);
+  const packets = {};
+  function add(id,name,price,slots,pool){
+    const lamps=tiers.map(t=>slots.some(x=>x[t] && Object.keys(x).length===1)?'s':slots.some(x=>x[t])?'f':'o').join('');
+    packets[id]=Object.freeze({id,name,price,slots,pool,odds:id==='collector'?'fffff':lamps,art:Object.keys(packets).length});
+  }
+  add('standard','STANDARD',100,five(standard));
+  add('enhanced','ENHANCED',250,five(enhanced));
+  add('rare','RARE',750,five(rare));
+  add('superrare','SUPER RARE',2500,five(superRare));
+  add('legendary','LEGENDARY',10000,five(gold));
+  add('turbo','TURBO',200,five(mixed),[3,5,6,13,15,19]);
+  add('bounty','BOUNTY',350,[mixed,mixed,mixed,mixed,rare],[2,12,14]);
+  add('duel','HEAD TO HEAD',250,five(mixed),[4,9,11,17]);
+  add('highroller','HIGH ROLLER',2000,[rare,rare,superRare],[6,7,9,18,19]);
+  add('survival','SURVIVAL',300,five(mixed),[0,10,16]);
+  add('short','SHORT STACK',150,five(standard),[3,5,16]);
+  add('foil','FOIL',1250,[rare,superRare,superRare]);
+  add('royal','ROYAL',3500,[rare,rare,rare,superRare,gold]);
+  add('mystery01','MYSTERY',400,five(odds(640,140,140,65,15)));
+  add('lucky','LUCKY DIP',300,[standard,standard,rare]);
+  add('collector','COLLECTOR',1500,five(enhanced));
+  return {tiers,events,packets};
+})();
+const CAREER_INVITATION_RARITIES = Object.freeze(SERIES_ONE.tiers);
 // the most invitations a player can hold (docs/career/INVITATIONS_PLAN.md)
 const CAREER_INVITATIONS_LIMIT = 200;
 // the most a player can keep on the hub's tray (js/career-main.js)
@@ -550,6 +601,7 @@ const CAREER_TRAY_LIMIT = 12;
    slot is a rarity table (weights); a slot's event is drawn evenly among
    the invitation events of the rarity rolled. `fixed` cards come first. */
 const CAREER_PACKETS = Object.freeze({
+  ...SERIES_ONE.packets,
   house:Object.freeze({ id:'house', name:'HOUSE PACKET', price:150,
     slots:Object.freeze([{common:1},{common:1},{common:1},{uncommon:78,rare:20,legendary:2}]) }),
   starter:Object.freeze({ id:'starter', name:'STARTER PACKET', price:0,
@@ -559,7 +611,7 @@ const CAREER_PACKETS = Object.freeze({
 });
 // the most unopened packets a player can hold
 const CAREER_PACKETS_LIMIT = 50;
-const CAREER_EVENTS = Object.freeze(CAREER_EVENT_LIST.concat(CAREER_INVITATION_EVENTS).reduce((registry,event)=>{
+const CAREER_EVENTS = Object.freeze(CAREER_EVENT_LIST.concat(CAREER_INVITATION_EVENTS, SERIES_ONE.events).reduce((registry,event)=>{
   registry[event.id] = event;
   return registry;
 }, {}));

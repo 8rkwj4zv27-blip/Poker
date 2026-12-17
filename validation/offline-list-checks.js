@@ -77,8 +77,13 @@ check('every part js/career-link.js loads is precached, with its tag',()=>{
   assert.deepStrictEqual(wrong,[],'career-link part not precached as ?v='+linkTag+': '+wrong.join('; '));
 });
 
-check('the only precached files index.html does not load are the page, the large icon, faces and the hub',()=>{
-  const loaded=new Set(indexRefs.map(bare).concat(linkParts));
+const sheets=Array.from({length:7},(_,i)=>'assets/series01/'+i+'.webp');
+check('all seven Series 01 art sheets are available offline',()=>{
+  for(const path of sheets) assert.ok(shell.map(bare).includes(path),path);
+});
+
+check('the only precached files index.html does not load are the page, the large icon, faces, Series 01 sheets and the hub',()=>{
+  const loaded=new Set(indexRefs.map(bare).concat(linkParts,sheets));
   const extra=shell.map(bare).filter(f=>!loaded.has(f) && f!=='' && f!=='index.html' && f!=='icon-512.png' && !f.startsWith('assets/faces/'));
   assert.deepStrictEqual(extra,[],'precached but never loaded: '+extra.join(', '));
 });

@@ -33,7 +33,7 @@
   'use strict';
   const { clamp, mix, snap, ease, tween, glide, squash, every, S, Foil, Haptic } = PO;
   const CW = 82, CH = 120;
-  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const money = n => '£' + Math.round(n).toLocaleString('en-US');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
   /* ---------------- the card object ---------------- */
@@ -43,6 +43,12 @@
     el.innerHTML = `<div class="ec-back ds-swatch" data-cb="crest"><div class="card back"></div><i class="ec-glint"></i></div>`
       + `<div class="ec-face">${face}<i class="ec-frost"></i><i class="po-fuse"></i></div><i class="ec-shade"></i>`
       + `<div class="ec-flap" hidden aria-hidden="true"><div class="ec-flap-in">${face}</div></div><i class="ec-edge"></i>`;
+    if (Number.isInteger(spec.seriesIndex)){
+      const back=el.querySelector('.ec-back');
+      back.classList.remove('ds-swatch');
+      back.firstElementChild.remove();
+      back.style.background='url(assets/series01/5.webp) '+spec.tier*25+'% 0 / 500% 100%';
+    }
     const body = new PO.Body(stage, el, { w:CW, h:CH, shadowW:CW, shadowH:CH });
     el.style.zIndex = 60;
     return { el, body, card, spec, fold:0, stops:[], extras:[], shown:false, yaw:0 };

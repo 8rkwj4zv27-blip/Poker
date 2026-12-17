@@ -107,6 +107,11 @@
     </article></div>${externalEffects(card)}`;
   }
   function objectHTML(card, inspected = false) {
+    if (Number.isInteger(card.seriesIndex)){
+      const i=card.seriesIndex, q=card.tier;
+      const x=(i%4)*100/3, y=Math.floor(i/4)*25;
+      return `<div class="ccl-object s01-face${inspected?' is-inspected':''}" data-rarity="${card.rarity}" style="background-image:url(assets/series01/${q}.webp);background-position:${x}% ${y}%"><b>£${card.prize.toLocaleString('en-GB')}</b></div>`;
+    }
     // an invitation from the Career save wears the invitation card
     if (card.invite && card.entry && window.InvitationCards){
       const html = InvitationCards.cardHTML(card.entry);

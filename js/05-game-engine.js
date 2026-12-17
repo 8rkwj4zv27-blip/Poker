@@ -2976,7 +2976,8 @@ function careerStageModel(m){
    reads with "=" and says the prizes were split; OUTLASTED counts the
    players actually knocked out before the end. */
 function invitationStageModel(m){
-  const money=n=>'$'+Math.abs(Math.round(n)).toLocaleString();
+  const symbol=typeof NEW_CAREER !== 'undefined' && NEW_CAREER ? '£' : '$';
+  const money=n=>symbol+Math.abs(Math.round(n)).toLocaleString();
   const paid = m.prize > 0;
   const place = m.place ? (m.tie > 1 ? '=' : '') + ordinal(m.place).toUpperCase() : '—';
   const out = m.field ? Math.max(0, m.field - 1 - (m.alive || []).length) : null;
@@ -2987,7 +2988,7 @@ function invitationStageModel(m){
     title: m.won ? 'EVENT WON' : paid ? 'CASHED' : 'EVENT LOST',   // (CASHED, as CLEARED: the event's name is above it)
     hero:{
       label:'Prize',
-      reel: paid ? { text:money(m.prize), prefix:'+' } : { text:'$0', prefix:'' },
+      reel: paid ? { text:money(m.prize), prefix:'+' } : { text:money(0), prefix:'' },
       carryLabel:'BANKROLL',
       carryValue:money(m.bankroll)
     },

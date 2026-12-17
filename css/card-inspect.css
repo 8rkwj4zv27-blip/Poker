@@ -75,3 +75,14 @@
 .ci-pips i{ width:6px; height:6px; background:rgba(243,230,196,.28); box-shadow:1px 1px 0 #04140C; }
 .ci-pips i.is-on{ background:#F3E6C4; }
 @media (max-height:700px){ .ci-drawer{ gap:8px; padding-top:9px; } .ec-bay{ padding:6px 6px 9px; } }
+
+/* Series 01 shares one native 4x5 sheet per finish. */
+.ccl-object.s01-face{height:240px;background-size:400% 500%;background-repeat:no-repeat;overflow:hidden;border-radius:6%;color:#1c2335;image-rendering:pixelated}
+.s01-face b{position:absolute;left:7%;top:4.6%;font:bold 11px/13px monospace;letter-spacing:-.35px}
+.s01-face[data-rarity=legendary]{color:#ffdb81}
+.s01-face.is-inspected:not([data-rarity=common])::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,transparent 35%,#fff4b166 47%,#fff8 49%,transparent 57%);transform:translateX(var(--sheen-x,-85%));opacity:var(--light-strength,.45);mix-blend-mode:screen}
+@media(prefers-reduced-motion:no-preference){.s01-face.is-inspected:not(.is-held)::after{animation:s01glint 3.5s ease-in-out infinite alternate}}
+@keyframes s01glint{0%,18%{transform:translateX(-90%)}80%,100%{transform:translateX(90%)}}
+#hub .cb-tab{min-width:0;font-size:7px}
+#hub .vm-lamps{gap:3px;padding-block:4px}
+#hub .vm-lamp-row[data-r=superrare]{--lc:#ce97fa;--lh:#f5e3ff;--lg:#cd94f97a}

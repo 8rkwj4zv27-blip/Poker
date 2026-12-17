@@ -1,5 +1,8 @@
 # Career Mode — Current Status
 
+**Series 01 · v0.73.0** — New Career uses the 100 editions and 16 packet tables in `js/04-modes-and-scoring.js`. The seven lossless atlases under `assets/series01/` contain five face sheets, backs and wrappers. `js/07-ui-wiring.js` stores permanent records separately from free entries. Legacy saves and the original seated formats remain supported. Custom event rules are pending.
+
+
 Career's own handoff: what's shipped in Career and its next task. The
 whole game's build, recent changes and open items live in
 `docs/HANDOVER.md`; read that first. Full milestone write-ups, superseded

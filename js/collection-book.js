@@ -40,7 +40,8 @@
   const { clamp, mix, ease, tween, wait, glide, squash, puff, burst, jolt, S, Foil, Haptic } = PO;
   const host = (() => { try { return parent !== window && parent.__lab ? parent.__lab : null; } catch (e) { return null; } })();
   const state = host ? host.state : {};
-  const PAGES = 5, PER = 9, CW = 82, CH = 120;
+  const PER = 9, CW = 82, CH = 120;
+  let PAGES = window.CareerLink ? Math.ceil(SERIES_ONE.events.length/PER) : 5;
   const opt = {
     arrival:state.arrival === 'lift' ? 'lift' : 'throw',
     turn:state.turn === 'flat' ? 'flat' : 'curl',
@@ -116,6 +117,11 @@
   const LINK = window.CareerLink || null;
   function fromLink(){
     const list = LINK.albumPages();
+    const total = Math.ceil(list.length/PER);
+    if (total !== PAGES){
+      PAGES = total;
+      tabsEl.innerHTML = pageTabs();
+    }
     return Array.from({ length:PAGES }, (_, p) => Array.from({ length:PER }, (_, i) => {
       const e = list[p * PER + i];
       if (!e) return { state:'empty' };
@@ -144,6 +150,7 @@
     return album.map((pg, p) => `<div class="cb-page" data-p="${p}"><div class="cb-grid">${pg.map((x, i) => slotHTML(x, p, i)).join('')}</div><i class="cb-gutter"></i></div>`).join('');
   }
   const seg = (key, opts) => `<h3>${key.toUpperCase()}</h3><div class="cm-seg" data-opt="${key}">${Object.entries(opts).map(([v, n]) => `<button class="pc-button pc-button-secondary" data-v="${v}">${n}</button>`).join('')}</div>`;
+  const pageTabs = () => Array.from({ length:PAGES }, (_, i) => `<b class="cb-tab" data-p="${i}">${i + 1}</b>`).join('');
   function build(){
     cm = document.getElementById('cm');
     layer = document.createElement('div');
@@ -153,7 +160,7 @@
       <div class="cb-book">
         <div class="cb-thick"></div>
         <div class="cb-board"><i class="cb-hinge"></i></div>
-        <div class="cb-tabs">${Array.from({ length:PAGES }, (_, i) => `<b class="cb-tab" data-p="${i}">${i + 1}</b>`).join('')}</div>
+        <div class="cb-tabs">${pageTabs()}</div>
         <div class="cb-block"><div class="cb-stack"></div><div class="cb-leaves"></div></div>
         <button class="cb-turn is-back" type="button" aria-label="Back a page"></button>
         <button class="cb-turn is-next" type="button" aria-label="Next page"></button>

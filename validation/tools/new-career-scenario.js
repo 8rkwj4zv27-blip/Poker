@@ -9,7 +9,7 @@
    cards turned and added → REDEAL deals three of yours → one dragged into
    the feeder and PLAYed → the real table (knocked out with DEV BUST ME, to
    keep it short; the full ten hands are invitation-scenario.js's job) →
-   BACK TO THE HUB → the prize counted in → the shop: a House Packet bought
+   BACK TO THE HUB → the prize counted in → the shop: a Standard Packet bought
    with the bankroll → a reload: everything where it was → the album shows
    what you hold → broke and cardless: one pity packet, not two (a second
    visit, a reload) → the hub's back key: the menu again → the classic
@@ -114,7 +114,7 @@ async function run(base, width, height, reducedMotion){
     await until(async () => { const h = await hub(); return (await shop()).mode === 'hub' && !h.busy && h.deck === 4; }, 'four cards face down');
     s = await save();
     step('the starter torn open: its four cards saved as yours, the packet gone', s.cards.length === 4 && s.packets.length === 0
-      && s.cards.slice(0, 3).join() === 'back-room-invite,face-to-face,closing-time', JSON.stringify(s.cards));
+      && s.cards.slice(0, 3).join() === 's01-1-0,s01-4-0,s01-13-0', JSON.stringify(s.cards));
 
     // 3. turn them all over and add them to the collection
     for (let k = 0; k < 4; k++){
@@ -194,12 +194,24 @@ async function run(base, width, height, reducedMotion){
     step('back at the hub: the prize credited once, the reel agrees', s.bank === bank0 + result.prize && reel === s.bank, 'prize ' + result.prize + ', bank ' + s.bank + ', reel ' + reel);
     if (SHOTS) await page.screenshot({ path:path.join(SHOTS, width + 'x' + height + '-back.png') });
 
-    // 6. the shop: a House Packet bought with the bankroll, dropped, taken, laid on the felt
+    // 6. the shop: a Standard Packet bought with the bankroll, dropped, taken, laid on the felt
     await page.evaluate(() => { window.rolls = 0; });
     await tap(...await centre('[data-key="shop"]'));
     await until(async () => (await shop()).mode === 'idle', 'the shop open');
     await rolled('hub → shop');
-    const slot = await fr.evaluate(() => VendingLab.slots().find(q => q.id === 'house'));
+    step('16 matching wrappers and prices, highest to lowest', await fr.evaluate(() => {
+      const slots = VendingLab.slots(), defs = CareerLink.editions();
+      return slots.length === 16 && new Set(slots.map(s=>s.id)).size === 16 &&
+        slots.every(({id,i,r,c}) => {
+          const price = defs[id].price;
+          const tag = document.querySelector(`.vm-key[data-i="${i}"]`).previousElementSibling;
+          return r === Math.floor(i/4) && c === i%4 && Number(tag.textContent.replace(/,/g,'')) === price
+            && document.querySelector(`.vm-packet[data-i="${i}"]`).dataset.series === id
+            && (!i || price <= defs[slots[i-1].id].price);
+        });
+    }));
+    if (SHOTS) await page.screenshot({ path:path.join(SHOTS, width+'-machine.png') });
+    const slot = await fr.evaluate(() => VendingLab.slots().find(q => q.id === 'standard'));
     const k = await fr.evaluate(i => { const r = document.querySelector(`.vm-key[data-i="${i}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, slot.i);
     await tap(ifr.x + k[0], ifr.y + k[1]);
     await until(async () => (await shop()).order.length === 1, 'one chosen');
@@ -208,7 +220,7 @@ async function run(base, width, height, reducedMotion){
     await touch.start(kx, ky); await page.waitForTimeout(600); await touch.end();
     await until(async () => { const q = await shop(); if (q.stuck){ const [wx, wy] = await centre('.vm-window'); await tap(wx, wy); } return q.mode === 'idle' && q.tray >= 1; }, 'the packet dropped', 60000);
     s = await save();
-    step('bought: $150 and one House Packet, saved together', s.bank === bank1 - 150 && s.packets.join() === 'house', 'bank ' + bank1 + ' -> ' + s.bank);
+    step('bought: £100 and one Standard Packet, saved together', s.bank === bank1 - 100 && s.packets.join() === 'standard', 'bank ' + bank1 + ' -> ' + s.bank);
     await tap(...await centre('[data-key="shop"]'));   // LEAVE: the packet comes to the felt
     await until(async () => { const q = await shop(); return q.mode === 'hub' && q.hub.packets === 1 && !q.hub.busy; }, 'the packet on the felt');
     await rolled('shop → hub');
@@ -225,7 +237,7 @@ async function run(base, width, height, reducedMotion){
     await until(async () => fr.evaluate(() => window.CareerAlbum && CareerAlbum.out), 'the album up');
     await page.waitForTimeout(1200);
     const lit = await fr.evaluate(() => document.querySelectorAll('.cb-slot.is-have').length);
-    const held = new Set((await save()).cards).size;
+    const held = await fr.evaluate(() => Object.keys(career.series01).length);
     step('the album shows what you hold', lit === held, lit + ' bright, ' + held + ' events held');
     if (SHOTS) await page.screenshot({ path:path.join(SHOTS, width + 'x' + height + '-album.png') });
     await tap(...await centre('[data-key="cards"]'));

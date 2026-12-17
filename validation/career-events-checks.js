@@ -175,7 +175,7 @@ function makeContext(initialCareer){
       trayLimit:CAREER_TRAY_LIMIT,
       cardLimit:CAREER_INVITATIONS_LIMIT,
       packets:careerPackets,
-      packetDefs:CAREER_PACKETS,
+      series:SERIES_ONE, packetDefs:CAREER_PACKETS,
       roll:rollCareerPacket,
       buy:buyCareerPacket,
       open:openCareerPacket,
@@ -2871,6 +2871,56 @@ check('Invitation cards: loaded only by the new Career, and only the live event 
   assert.ok(!face.includes(back.rules),'no rules on the face');
   assert.ok(IC.cardHTML(IC.CATALOGUE.find(e=>e.id==='golden-ticket')).includes('data-inv-rarity="legendary"'));
   assert.ok(IC.cardHTML(IC.CATALOGUE.find(e=>e.id==='bounty-night')).includes('>TBC<'),'special rules: prize not set');
+});
+
+check('Series 01: every edition seats a valid table and all 16 wrappers deal their advertised pool',()=>{
+  const {api}=makeContext(openCareer());
+  const defs=Object.values(api.series.packets);
+  assert.strictEqual(defs.length,16);
+  assert.strictEqual(new Set(api.series.events.map(e=>e.id)).size,100);
+  api.series.events.forEach(e=>assert.ok(api.isValidSnapshot(api.snapshot(e)),e.id));
+  api.setBank(100000);
+  for (const d of defs){
+    const balance=api.getCareer().bankroll;
+    const pk=api.buy(d.id);
+    assert.strictEqual(api.getCareer().bankroll,balance-d.price);
+    assert.strictEqual(pk.cards.length,d.slots.length);
+    pk.cards.forEach((c,j)=>{
+      const ev=api.eventById(c.eventId);
+      assert.strictEqual(c.rarity,ev.rarity);
+      assert.ok(!d.pool || d.pool.includes(ev.index));
+      assert.ok(d.slots[j][c.rarity] || d.id==='collector');
+    });
+    assert.ok(api.open(pk.id));
+    assert.ok(!api.open(pk.id));
+  }
+});
+check('Series 01: duplicates give free plays, ownership persists, replays require exact consent and funds',()=>{
+  const {api,storage}=makeContext(openCareer());
+  api.setBank(30000);
+  const pack=api.buy('legendary');
+  const c=api.open(pack.id)[0], ev=api.eventById(c.eventId);
+  api.give(ev.id,ev.rarity);
+  const copies=api.cards().filter(x=>x.eventId===ev.id);
+  const replay='replay:'+ev.id;
+  const bank=api.getCareer().bankroll;
+  for(const copy of copies){
+    assert.ok(!api.play(replay,ev.replay));
+    assert.ok(api.play(copy.id));
+    api.settle({place:2});
+  }
+  const saved=makeContext(storage.get('felt.career')).api;
+  assert.strictEqual(saved.getCareer().bankroll,bank);
+  assert.ok(!saved.play(replay));
+  saved.setBank(ev.replay-1);
+  assert.ok(!saved.play(replay,ev.replay));
+  saved.setBank(ev.replay);
+  assert.ok(saved.play(replay,ev.replay));
+  assert.strictEqual(saved.getCareer().bankroll,0);
+  saved.settle({place:1});
+  assert.strictEqual(saved.getCareer().bankroll,ev.prize);
+  assert.strictEqual(saved.getCareer().series01[ev.id].played,copies.length+1);
+  assert.strictEqual(saved.getCareer().series01[ev.id].won,1);
 });
 
 process.stdout.write('\n' + passed + ' focused Career event checks passed.\n');

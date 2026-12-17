@@ -20,7 +20,7 @@
    ============================================================ */
 (() => {
   'use strict';
-  const AW = 96, AH = 156, CW = 120, CH = 200, OX = 12, OY = 40, TY = 17;
+  const AW = 96, AH = 156, CW = 120, CH = 200, OX = 12, OY = 40, TY = window.CareerLink ? 11 : 17;
   const PAL = {
     house:   { 'foil-base':'#bec9c3', 'foil-light':'#ecedd6', 'foil-dark':'#758a87', print:'#622c37', 'print-dark':'#3e202a', ink:'#ecddaf' },
     club:    { 'foil-base':'#92b0a1', 'foil-light':'#d4e4c8', 'foil-dark':'#5b8275', print:'#204b3a', 'print-dark':'#163627', ink:'#e6e8c3' },
@@ -60,12 +60,22 @@
   }
 
   const artCache = new Map();
+  let wrappers;
   async function art(series){
     if (artCache.has(series)) return artCache.get(series);
-    const pal = PAL[series];
+    const edition = window.CareerLink?.editions()[series];
+    const pal = PAL[series] || PAL.house;
     try { await document.fonts.load('8px "Press Start 2P"'); } catch (e) {}
     const raster = async back => {
-      const svg = PackRitualArt.packetArt(series, back)
+      if (edition && !back){
+        if (!wrappers){ wrappers=new Image(); wrappers.src='assets/series01/6.webp'; }
+        await wrappers.decode();
+        const c=canvas(AW,AH), x=c.getContext('2d');
+        x.imageSmoothingQuality='high';
+        x.drawImage(wrappers,edition.art%4*360,Math.floor(edition.art/4)*600,360,600,0,0,AW,AH);
+        return c;
+      }
+      const svg = PackRitualArt.packetArt(edition?'house':series, back)
         .replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}" shape-rendering="crispEdges" `)
         .replace(/class="pko-([a-z-]+)"/g, (m, k) => `fill="${pal[k]}"`);
       const img = new Image();
@@ -82,9 +92,9 @@
       } else {
         pixelText(x, 'POKER', 0, 40, pal.ink, pal['print-dark']);
         pixelText(x, 'FACES', 0, 50, pal.ink, pal['print-dark']);
-        pixelText(x, 'HOUSE', 0, 84, pal['foil-light'], pal['print-dark']);
+        pixelText(x, edition?.name || 'HOUSE', 0, 84, pal['foil-light'], pal['print-dark']);
         pixelText(x, 'SEALED', 0, 94, pal['foil-light'], pal['print-dark']);
-        pixelText(x, inside(series), 0, 112, pal.ink, pal['print-dark']);
+        pixelText(x, edition ? edition.slots.length+' CARDS' : inside(series), 0, 112, pal.ink, pal['print-dark']);
       }
       return c;
     };
@@ -139,7 +149,7 @@
       this.el = document.createElement('div');
       this.el.className = 'po-packet';
       this.el.dataset.series = series;
-      this.el.innerHTML = `<canvas class="po-pk-back" width="${CW}" height="${CH}"></canvas><div class="po-pk-stack"></div><canvas class="po-pk-front" width="${CW}" height="${CH}"></canvas><div class="po-tag"><i></i><b>$${price}</b></div>`;
+      this.el.innerHTML = `<canvas class="po-pk-back" width="${CW}" height="${CH}"></canvas><div class="po-pk-stack"></div><canvas class="po-pk-front" width="${CW}" height="${CH}"></canvas><div class="po-tag"><i></i><b>£${price}</b></div>`;
       this.back = this.el.querySelector('.po-pk-back').getContext('2d');
       this.front = this.el.querySelector('.po-pk-front').getContext('2d');
       this.stackEl = this.el.querySelector('.po-pk-stack');
