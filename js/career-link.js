@@ -32,16 +32,12 @@
   const toCard = inv => EventCards.fromInvitation(inv);
 
   window.CareerLink = {
-    // the shop sells what the Career sells: the House Packet. Its lamps
-    // (C, UC, R, L; s lit: always, f blinking: maybe) say what it holds:
-    // three Commons always, and a fourth card that is usually Uncommon,
-    // sometimes Rare, rarely Legendary (CAREER_PACKETS.house)
-    editions(){ return { house:{ name:'HOUSE', price:CAREER_PACKETS.house.price, odds:'sfff' } }; },
+    editions:() => SERIES_ONE.packets,
     bank:() => careerBankroll(),
     // your case: the invitations you own, as cards
     pool:() => careerInvitations().map(toCard).filter(Boolean),
     // a purchase: the money goes and the packet arrives in one write
-    buy:() => buyCareerPacket('house'),
+    buy:kind => buyCareerPacket(kind),
     // how many more packets the Career has room for
     room:() => CAREER_PACKETS_LIMIT - careerPackets().length,
     // whether a packet on the felt can be opened (its cards fit)
@@ -57,8 +53,8 @@
     // the starter packet the first time, the pity packet when stuck
     arrivals:() => careerHubArrivals().map(p => p.id),
     // PLAY: the card is used up as its event starts, and you're seated
-    play(card){
-      if (!card || !card.invId || !playCareerInvitation(card.invId)) return false;
+    play(card, fee){
+      if (!card || !card.invId || !playCareerInvitation(card.invId, fee)) return false;
       careerDepartToTable(startCareerEvent);
       return true;
     },
@@ -80,8 +76,12 @@
     // hold of each, and whether you've ever pulled one
     albumPages(){
       const owned = careerInvitations();
-      return CAREER_INVITATION_EVENTS.map(ev => {
+      const legacy = CAREER_INVITATION_EVENTS.filter(ev=>owned.some(c=>c.eventId===ev.id));
+      return SERIES_ONE.events.concat(legacy).map(ev => {
         const mine = owned.filter(c => c.eventId === ev.id);
+        if (!mine.length && career.series01?.[ev.id]){
+          mine.push(careerInvitationById('replay:'+ev.id));
+        }
         return { eventId:ev.id, cards:mine.map(toCard).filter(Boolean), count:mine.length,
           design:toCard({ id:'design-' + ev.id, eventId:ev.id, rarity:ev.rarity, roster:null }) };
       });
@@ -136,7 +136,7 @@
 
   // The hub's parts, in order. sw.js precaches each with this same tag
   // (offline-list-checks.js holds the two together).
-  const V = '71-0';
+  const V = '73-0';
   const PARTS = {
     css:['css/pack-ritual-cards.css', 'css/invitation-cards.css', 'css/pack-opening.css', 'css/card-inspect.css',
       'css/career-main.css', 'css/vending-machine.css', 'css/collection-book.css'],

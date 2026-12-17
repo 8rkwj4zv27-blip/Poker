@@ -40,6 +40,10 @@ reached `main`. Releases before v0.39.8 are recorded in
   and a tool that plays whole Career events to measure it
   (`validation/tools/event-sim.js`).
 
+## v0.73 · Series 01
+
+- **v0.73.0** — 17 December 2026. New Career gets 100 illustrated editions, 16 packets, permanent album records, duplicate entries and paid replays using the existing formats.
+
 ## v0.72 · The Winning Hand
 
 - **v0.72.0** The winning five fly into a recessed plate. Gilt and Prism highlight the hand before the dealer collects. Fixed misleading kicker labels and the Career clock covering the board.

@@ -44,7 +44,7 @@ window.PO_EMBED = true;
     wild:{ name:'WILD', price:500, odds:'fsff' }, casino:{ name:'CASINO', price:750, odds:'fssf' },
     reserve:{ name:'RESERVE', price:1000, odds:'ossf' }, highroller:{ name:'HI-ROLLER', price:2500, odds:'ofss' }
   };
-  const RAR = [['common', 'C'], ['uncommon', 'UC'], ['rare', 'R'], ['legendary', 'L']];
+  const RAR = [['common', 'C'], ['uncommon', 'UC'], ['rare', 'R'], ...(LINK ? [['superrare','SR']] : []), ['legendary', 'L']];
   // the window, top row first; null is a sold-out column
   const GRID = {
     4:['highroller', 'casino', 'reserve', null, 'club', 'wild', 'club', 'pub', 'house', 'pub', 'alley', 'house', 'house', 'club', 'alley', 'house'],
@@ -53,7 +53,7 @@ window.PO_EMBED = true;
   const host = (() => { try { return parent !== window && parent.__lab ? parent.__lab : null; } catch (e) { return null; } })();
   const saved = host ? host.state : {};
   const look = { cols:+saved.cols === 5 ? 5 : 4, rows:+saved.rows === 3 ? 3 : 4, paint:saved.paint !== 'off', stuck:['never', 'sometimes', 'next'].includes(saved.stuck) ? saved.stuck : 'sometimes' };
-  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const money = n => '£' + Math.round(n).toLocaleString('en-US');
   const rr = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   // what's in each edition's bag of chips (placeholders)
@@ -175,14 +175,15 @@ window.PO_EMBED = true;
   }
   function sizeWindow(){
     const win = vq('.vm-window'), tr = vq('.vm-tray');
-    const front = vq('.vm-front'), W = win.clientWidth, Hf = front.clientHeight, C = look.cols;
+    const front = vq('.vm-front'), W = win.clientWidth, Hf = front.clientHeight, C = LINK ? 4 : look.cols;
     const compact = vm.classList.contains('is-compact');
     const P = look.paint ? 32 : 14, RL = 22, gap = 7, trayMin = compact ? 60 : 84, trayMax = compact ? 84 : 116;
     const avail = Hf - gap - P - 6;
-    let R = look.rows, k;
+    let R = LINK ? 4 : look.rows, k;
     const colW = W / C;
     for (;;){
       k = Math.min(.72, (colW - 6) / AW, ((avail - trayMin) / R - RL - 10) / AH);
+      if (LINK){ k=Math.max(.15,k); break; }
       if (k >= .36 || R <= 2) break;
       R--;
     }
@@ -232,8 +233,11 @@ window.PO_EMBED = true;
   function dim(p, v){ p.el.querySelectorAll('canvas').forEach(c => { c.style.filter = v >= 1 ? '' : `brightness(${v})`; }); }
   function stock(){
     slots.forEach(s => { s.p?.body.remove(); s.spare?.body.remove(); });
-    // (the preview: every coil holds the one packet the Career sells)
-    const show = stageOf(vq('.vm-show')), ids = GRID[G.C].slice(0, G.C * G.R).map(id => LINK && id ? 'house' : id);
+    // Price descends across each shelf and down the machine. Only sort
+    // the slot IDs so the artwork and saved contents keep their catalogue order.
+    const show = stageOf(vq('.vm-show'));
+    const ids = LINK ? Object.keys(ED).sort((a, b) => ED[b].price - ED[a].price)
+      : GRID[G.C].slice(0, G.C * G.R);
     slots = ids.map((id, i) => ({ i, id, r:Math.floor(i / G.C), c:i % G.C, count:0 }));
     vq('.vm-rails').innerHTML = Array.from({ length:G.R }, (_, r) => `<div class="vm-rail" style="top:${G.P + G.rowH * (r + 1) - G.RL}px;height:${G.RL}px;grid-template-columns:repeat(${G.C},1fr)">${
       slots.filter(s => s.r === r).map(s => `<span class="vm-cell"><span class="vm-tag">${s.id ? (G.colW < 62 ? String(ED[s.id].price) : ED[s.id].price.toLocaleString('en-US')) : '—'}</span><span class="vm-key${s.id ? '' : ' is-out'}" data-i="${s.i}"><b>${s.id ? '' : '×'}</b></span></span>`).join('')}</div>`).join('');
@@ -360,7 +364,7 @@ window.PO_EMBED = true;
     // money and the packet saved in one write each); the chips then show it
     if (LINK){
       let bought = 0;
-      while (bought < order.length && LINK.buy()) bought++;
+      while (bought < order.length && LINK.buy(order[bought].id)) bought++;
       // (should the save refuse part-way, only what was bought drops)
       if (bought < order.length) order.splice(bought);
       if (!bought){ M.wallet = LINK.bank(); M.showBank(M.wallet); crt('SHORT', money(due), 'TOTAL ' + money(due), 'danger'); Foil.thud(.5); setTimeout(panel, 1400); return; }

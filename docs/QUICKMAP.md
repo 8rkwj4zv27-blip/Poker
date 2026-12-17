@@ -1,5 +1,8 @@
 # Quick map
 
+**Series 01 · v0.73.0** — New Career uses the 100 editions and 16 packet tables in `js/04-modes-and-scoring.js`. The seven lossless atlases under `assets/series01/` contain five face sheets, backs and wrappers. `js/07-ui-wiring.js` stores permanent records separately from free entries. Legacy saves and the original seated formats remain supported. Custom event rules are pending.
+
+
 The short version of [`CODEMAP.md`](CODEMAP.md). Read it after
 [`HANDOVER.md`](HANDOVER.md), before searching the code. Open
 `CODEMAP.md` only for the section about the file you are about to change

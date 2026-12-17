@@ -62,11 +62,11 @@
     if (!ev || ev.id !== inv.eventId) return null;
     let payouts = [];
     try { payouts = careerPayouts(ev); } catch (e) {}
-    const tier = RARITIES.indexOf(inv.rarity);
+    const tier = ev.tier ?? RARITIES.indexOf(inv.rarity);
     const entry = window.InvitationCards ? InvitationCards.byEvent(ev.id) : null;
-    const spec = { invite:true, entry, eventId:ev.id, kind:'table', rarity:inv.rarity, tier, title:ev.title || ev.name,
+    const spec = { invite:true, seriesIndex:ev.index, edition:"SERIES 01", entry, eventId:ev.id, kind:'table', rarity:inv.rarity, tier, title:ev.title || ev.name,
       prize:payouts[0] || 0, material:'paper', finish:'paper' };
-    return { uid:inv.id, invId:inv.id, kind:'table', rarity:inv.rarity, tier, eventId:ev.id, event:ev, payouts,
+    return { replay:inv.replay, uid:inv.id, invId:inv.id, kind:'table', rarity:inv.rarity, tier, eventId:ev.id, event:ev, payouts,
       prize:payouts[0] || 0, roster:inv.roster || null, spec, design:ev.id };
   }
 
@@ -75,13 +75,21 @@
     const ev = card.event;
     const d = { venue:ev.venue, title:ev.title || ev.name, seats:ev.playerCount, entry:ev.buyIn, payouts:card.payouts };
     if (card.invId){
-      const money = n => '$' + Math.round(n).toLocaleString('en-US');
+      const money = n => '£' + Math.round(n).toLocaleString('en-US');
       const length = ev.handLimit ? ev.handLimit + ' HANDS' : 'KNOCKOUT';
       d.plate = d.title;
       d.lines = [d.title, ev.playerCount + ' PLAYERS · ' + length,
         { t:(card.payouts.length === 1 ? 'WINNER TAKES ' : 'PAYS ') + card.payouts.map(money).join(' / '), money:true }];
       // a hand-limited invitation also pays for the chips you finish with
-      if (ev.chipBonus) d.lines.push({ t:'+ $1 PER ' + ev.chipBonus + ' CHIPS AT THE END', money:true });
+      if (ev.tier !== undefined){
+        const stats = career.series01?.[ev.id];
+        const count = careerInvitations().filter(c=>c.eventId===ev.id).length;
+        const cost = count ? count+' FREE' : stats ? 'REPLAY '+money(ev.replay) : 'NOT FOUND';
+        d.lines = [d.title+' · '+['C','U','R','SR','L'][ev.tier],
+          ev.playerCount+' SEATS · '+length, { t:cost+' · WIN '+money(ev.prize), money:true }];
+        if (stats?.played) d.lines.push(stats.won+'/'+stats.played+' W · BEST '+(stats.best||'–')+' · '+money(stats.winnings));
+      }
+      if (ev.chipBonus) d.lines.push({ t:'+ £1 PER ' + ev.chipBonus + ' CHIPS AT THE END', money:true });
     }
     return d;
   }

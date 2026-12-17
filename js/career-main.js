@@ -37,7 +37,7 @@
   const CW = 82, CH = 120;
   const host = (() => { try { return parent !== window && parent.__lab ? parent.__lab : null; } catch (e) { return null; } })();
   const state = host ? host.state : {};
-  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const money = n => '£' + Math.round(n).toLocaleString('en-US');
   const rr = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -68,7 +68,7 @@
   function reel(n){
     const digits = String(Math.max(0, Math.round(n))).padStart(7, '0');
     let lead = true;
-    return '<span class="jp-cell jp-sym">$</span>' + [...digits].map(d => {
+    return '<span class="jp-cell jp-sym">£</span>' + [...digits].map(d => {
       lead = lead && d === '0';
       return `<span class="jp-cell jp-digit${lead ? ' is-leading' : ''}"><span class="ch2-digit-window"><span class="ch2-digit-strip"><span>${d}</span><span>${d}</span></span></span></span>`;
     }).join('');
@@ -129,7 +129,7 @@
       <footer class="cm-console"><div class="cm-console-case"><div class="ec-bay"><div class="actions-row cm-keys"><button class="btn-check" type="button" data-key="shop">SHOP</button><button class="btn-raise" type="button" data-key="play">REDEAL</button><button class="btn-check" type="button" data-key="cards">CARDS</button></div></div></div></footer>
       <section class="po-sheet cm-sheet" id="cm-sheet" hidden aria-label="${LINK ? 'More' : 'Tune'}">
         <h2>CAREER</h2>
-        ${LINK ? `<p>Your invitations are the cards. REDEAL lays three of them in the tray. Drag one up into INSERT CARD, then PLAY: the card is spent and you're seated. Tap a card to look at it. SHOP buys packets of more; CARDS opens your album. Packets on the felt: tap one, or OPEN.</p>
+        ${LINK ? `<p>Your invitations are the cards. REDEAL lays three of them in the tray. Drag one up into INSERT CARD, then PLAY: one entry is spent. Series 01 cards stay in your album. Duplicates add entries. After that, replay from CARDS for the displayed fee. Tap a card to look at it. SHOP buys packets of more; CARDS opens your album. Packets on the felt: tap one, or OPEN.</p>
         <h3>THE NEW CAREER</h3><div class="cm-seg"><button class="pc-button pc-button-secondary" id="cm-abandon" hidden>ABANDON EVENT</button><button class="pc-button pc-button-secondary" id="cm-restart">START OVER</button></div>`
           : `<p>The tray keeps the cards you put on it (half or more over it). REDEAL deals three onto the felt. Tap the deck to turn a card over; tap it again for the next, or anywhere else to put the card down. Pick anything up and move it, or throw it: cards thrown off go into your collection. Drag a card up into the feeder, PLAY. Double tap empty felt to tidy up.</p>
         <h3>BANKROLL</h3>${seg('bank', Object.fromEntries(BANKS.map(b => [b, money(b)])))}`}
@@ -435,6 +435,13 @@
       busy = false; plate('TABLE BUSY'); jolt(slotEl, 2);
       return setTimeout(() => { plate((EventCards.describe(t.card).plate || 'INSERT CARD').toUpperCase()); }, 1200);
     }
+    const fee = t.card.replay || 0;
+    if (LINK && fee){
+      if (LINK.bank() < fee){
+        busy=false; plate('NEED '+money(fee)); Foil.thud(.4); return;
+      }
+      if (!window.confirm('Replay '+t.card.event.name+' for '+money(fee)+'?')){ busy=false; return; }
+    }
     if (t.beforePlay) await t.beforePlay();
     S.wheelCatch(); jolt(slotEl, 3);
     await teeth(c, lip().y - CH * s / 2 - 4, 3);
@@ -447,7 +454,7 @@
       busy = false;
       t.linkPlayed?.();
       // (refused after all: the card is still yours, and comes back)
-      if (!LINK.play(t.card)){ plate('TABLE BUSY'); refresh(); }
+      if (!LINK.play(t.card, fee)){ plate('TABLE BUSY'); refresh(); }
       return;
     }
     if (pool.length < 4) fillPool();

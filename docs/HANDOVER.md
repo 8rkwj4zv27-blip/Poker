@@ -5,8 +5,8 @@ in the same pull request as the change (rules in `CLAUDE.md`, "Handover
 note"). Keep it to one screen: replace old lines rather than adding to them.
 If this note and the code disagree, the code wins.
 
-Build: `v0.72.0-dev · The Winning Hand`
-Updated: 16 December 2026 (v0.72.0 preview pending phone approval)
+Build: `v0.73.0-dev · Series 01`
+Updated: 17 December 2026
 
 ## Where the game is
 
@@ -25,6 +25,7 @@ the table sweep, the lab suites) pass.
 
 ## Recent changes (newest first)
 
+- 17 Dec (v0.73.0) Series 01. Keep legacy cards and packets. Bespoke rules and machine redesign still to come.
 - 16 Dec (v0.72.0 preview) Machine showdown, dealer return, Career clock and kicker fixes.
 - 5 Nov (v0.71.4): every chip colour: a white chip is worth 2 at any
   blinds (`CW.OPT.white`), so bets show all six colours (Chip Colours Lab).
@@ -32,8 +33,6 @@ the table sweep, the lab suites) pass.
   re-sort after a win, hand or bet (owner liked the towers building).
 - 4 Nov (v0.71.2): the pot's towers stand until their chips fly (AWARD
   no longer jitters them into a heap); the fold-win SHOW key removed.
-- 4 Nov (v0.71.1): dashboard tidy: the rim lamp widened to meet its glow
-  (no green strip), no seam above the keys, no rule under SB / BB.
 
 ## Open items (verified, not scheduled)
 
@@ -66,9 +65,5 @@ own speech bubbles (`claude/tender-dijkstra-zso8dm`).
 
 ## Next
 
-**Career is moving to invitations** (owner, 12 Oct). Stages 1-7 of
-[`career/INVITATIONS_PLAN.md`](career/INVITATIONS_PLAN.md) are live
-(v0.71.0). Next: end screens per format (deferred by the
-owner), the new Career's goal (album + packet tiers recommended), retiring
-the classic Career, the catalogue's size; the special-rules events.
+Series 01 uses the existing playable formats. Review the mobile vending machine, opening, album and inspection before the special event rules. The baseline AI tier benchmark needs separate attention (19 bb/100 in the Back Room).
 Workflow: [`WORKFLOW.md`](WORKFLOW.md).

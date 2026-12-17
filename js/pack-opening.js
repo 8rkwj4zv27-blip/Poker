@@ -43,7 +43,7 @@
   const { setTurn, setBank, spin, flat, faceUp } = CardInspect;
   const SERIES = [{ id:'house', name:'HOUSE', price:100 }, { id:'club', name:'CLUB', price:300 }, { id:'reserve', name:'RESERVE', price:1000 }];
   const CARD_W = 82, CARD_H = 120, STACK_X = 7, STACK_Y = 20, CARDS = 4, HOLD_MS = 650;
-  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const money = n => '£' + Math.round(n).toLocaleString('en-US');
   // the Career lab (career-hub-lab.html) opens on the desk; this table becomes the packet shop
   const CAREER = !!window.CAREER_LAB;
   const EMBED = !!window.PO_EMBED;
@@ -646,8 +646,8 @@
   function tell(card){
     if (card.spec.tier < 2) return;
     card.el.classList.add('is-tell');
-    setTimeout(() => Foil.note(card.spec.tier === 3 ? 16 : 14, .35), 120);
-    if (card.spec.tier === 3) setTimeout(() => Foil.note(18, .3), 360);
+    setTimeout(() => Foil.note(card.spec.rarity === 'legendary' ? 16 : 14, .35), 120);
+    if (card.spec.rarity === 'legendary') setTimeout(() => Foil.note(18, .3), 360);
   }
   async function revealNext(how){
     if (phase !== 'deck' || !deck) return;
@@ -685,7 +685,7 @@
   }
 
   async function flip(card){
-    const sp = card.spec, L = sp.tier === 3;
+    const sp = card.spec, L = sp.rarity === 'legendary';
     lock = true; phase = 'flipping';
     if (card.fold) await tween(90, e => setFold(card, card.fold * (1 - e)), ease.in);
     card.el.querySelector('.ec-flap').hidden = true;
@@ -709,10 +709,10 @@
   }
 
   async function moment(card){
-    const sp = card.spec, b = card.body, to = revealSpot(), name = Cards().rarities[sp.rarity].name.toUpperCase();
+    const sp = card.spec, b = card.body, to = revealSpot(), name = sp.rarity === 'superrare' ? 'SUPER RARE' : Cards().rarities[sp.rarity].name.toUpperCase();
     const face = card.el.querySelector('.ccl-object');
     const cx = () => b.x, cy = () => b.y - b.z, cw = () => CARD_W * b.s, ch = () => CARD_H * b.s;
-    if (sp.tier === 3) return legendary(card);
+    if (sp.rarity === 'legendary') return legendary(card);
     await glide(b, to, 150, { easing:ease.in });
     S.cardLanded(); Haptic.tick(10 + sp.tier * 4); countPrize(sp);
     puff(stage, to.x, to.y + ch() / 2, cw(), { n:6 + sp.tier * 3 });
@@ -722,7 +722,7 @@
       S.arcadeReward('strong');
       burst(stage, cx(), cy(), { n:10, colours:['#a0d9b9', '#F3E6C4'], vx:[-90, 90], vy:[-150, -40], g:240, life:.55, size:2, w:cw(), h:ch() * .7 });
     }
-    if (sp.tier === 2){
+    if (sp.tier >= 2){
       // the rare hops off the felt, haloed, with a shower of blue sparks
       card.el.classList.add('is-aura');
       await glide(b, { z:to.z + 36 }, 170, { easing:ease.out });
@@ -731,7 +731,7 @@
       await glide(b, to, 190, { easing:ease.in });
       S.cardLanded(); Foil.thud(.6); jolt(stage.el, 2); squash(b, .1); Haptic.tick(18);
       puff(stage, to.x, to.y + ch() / 2, cw(), { n:10 });
-      status('RARE!', sp.title + ' · ' + sp.edition);
+      status(name+'!', sp.title + ' · ' + sp.edition);
       return;
     }
     status(sp.title, name + ' · ' + sp.edition);
