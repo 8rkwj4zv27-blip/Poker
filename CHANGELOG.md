@@ -42,6 +42,7 @@ reached `main`. Releases before v0.39.8 are recorded in
 
 ## v0.73 · Series 01
 
+- **v0.73.1** — 18 December 2026. Pack-o-Mat in Career with multi-buy, manual collection and a swipeable stash of sealed Series 01 packets.
 - **v0.73.0** — 17 December 2026. New Career gets 100 illustrated editions, 16 packets, permanent album records, duplicate entries and paid replays using the existing formats.
 
 ## v0.72 · The Winning Hand

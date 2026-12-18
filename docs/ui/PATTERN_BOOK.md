@@ -1,5 +1,8 @@
 # The Pattern Book
 
+**Pack-o-Mat · v0.73.1** — The new Career SHOP uses `js/pack-o-mat.js` (approved mint cabinet, inset keys, closed hatch and foil viewer in a shadow root). `js/vending-machine.js` retains the original lab and felt opening. CareerLink owns the money and sealed packets. The fan mounts at most 15 wrappers. Older non-Series packets stay on the felt.
+
+
 The visual library for The Table. It decides how every repeated part of the
 machine looks, moves and sounds, so the same kind of part never appears with
 a slightly different finish on two screens.

@@ -95,6 +95,17 @@ window.PO_EMBED = true;
   let quiet = 0;
   function key(k){
     if (performance.now() - quiet < 400) return true;
+    if (LINK && k === 'shop' && mode === 'hub'){
+      if (M.busy) return true;
+      mode = 'cabinet';
+      window.openPacketMachine(LINK, bought => {
+        M.wallet = LINK.bank();
+        mode = 'hub';
+        keys();
+        M.addPackets(bought);
+      });
+      return true;
+    }
     if (k === 'shop'){ if (mode === 'hub') rollIn(); else if (mode === 'idle' || mode === 'taking') rollOut(); return true; }
     if (mode === 'hub') return false;
     if (k === 'cards' && mode === 'idle' && tray.length){ take(); return true; }

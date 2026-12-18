@@ -497,10 +497,15 @@
 
   /* ---------------- packets ---------------- */
   // back from the shop: the packets you sent drop onto the felt in a row
-  async function addPackets(series){
+  async function addPackets(series, restoring = false){
     if (!series.length) return;
     busy = true;
     const n0 = of('pk').length, n = n0 + series.length;
+    // Re-space the existing row, including packets from earlier visits.
+    if (LINK) of('pk').forEach(({p}, i) => {
+      p.body.set(rowAt(i, n));
+      p.body.render(performance.now());
+    });
     for (const [k, given] of series.entries()){
       // the saved packet this one is (in the game): the first not yet on
       // the felt, drawn as its own kind (the starter, the House Packet, the pity)
@@ -515,6 +520,12 @@
       p.body.render(performance.now());
       raise(p.el);
       await p.ready;
+      if (restoring && n > 3){
+        // A large save should not replay a separate deal for every packet.
+        p.body.set({ ...to, z:0 });
+        p.body.render(performance.now());
+        continue;
+      }
       S.cardDeal(); Foil.flutter();
       await glide(p.body, { ...to, z:0 }, 300, { easing:ease.in });
       S.cardLanded(); Foil.thud(.4); Haptic.tick(8);
@@ -881,7 +892,7 @@
   async function layPackets(){
     LINK.arrivals();
     const missing = LINK.packetIds().filter(pid => !of('pk').some(q => q.p.pktId === pid));
-    if (missing.length) await addPackets(missing.map(() => 'house'));
+    if (missing.length) await addPackets(missing.map(() => 'house'), true);
   }
 
   /* ---------------- start ---------------- */
