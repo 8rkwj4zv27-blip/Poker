@@ -5,7 +5,7 @@
    With Settings → Career on NEW (settings.newCareer, NEW_CAREER for the
    whole load), the Career key on the menu opens the Career hub instead of
    the classic Career screen: the hub (js/career-main.js), the shop
-   (js/vending-machine.js), the opening (js/pack-opening.js) and the album
+   (js/pack-o-mat.js via js/vending-machine.js), the opening (js/pack-opening.js) and the album
    (js/collection-book.js). This file loads those parts (PARTS, below; the
    classic Career never loads them) and gives them the real Career through
    window.CareerLink; each asks for it only if it exists, so they still
@@ -136,13 +136,13 @@
 
   // The hub's parts, in order. sw.js precaches each with this same tag
   // (offline-list-checks.js holds the two together).
-  const V = '73-0';
+  const V = '73-1';
   const PARTS = {
     css:['css/pack-ritual-cards.css', 'css/invitation-cards.css', 'css/pack-opening.css', 'css/card-inspect.css',
       'css/career-main.css', 'css/vending-machine.css', 'css/collection-book.css'],
     js:['js/pack-ritual-art.js', 'js/pack-ritual-cards.js', 'js/invitation-art.js', 'js/invitation-cards.js',
       'js/pack-opening-core.js', 'js/pack-opening-packet.js', 'js/event-cards.js', 'js/card-inspect.js',
-      'js/career-main.js', 'js/vending-machine.js', 'js/collection-book.js', 'js/pack-opening.js']
+      'js/career-main.js', 'js/pack-o-mat.js', 'js/vending-machine.js', 'js/collection-book.js', 'js/pack-opening.js']
   };
   PARTS.css.forEach(f => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f + '?v=' + V; document.head.append(l); });
   PARTS.js.forEach(f => { const s = document.createElement('script'); s.src = f + '?v=' + V; s.async = false; document.body.append(s); });

@@ -5,8 +5,8 @@ in the same pull request as the change (rules in `CLAUDE.md`, "Handover
 note"). Keep it to one screen: replace old lines rather than adding to them.
 If this note and the code disagree, the code wins.
 
-Build: `v0.73.0-dev · Series 01`
-Updated: 17 December 2026
+Build: `v0.73.1-dev · Pack-o-Mat`
+Updated: 18 December 2026
 
 ## Where the game is
 
@@ -25,20 +25,18 @@ the table sweep, the lab suites) pass.
 
 ## Recent changes (newest first)
 
-- 17 Dec (v0.73.0) Series 01. Keep legacy cards and packets. Bespoke rules and machine redesign still to come.
+- 18 Dec (v0.73.1) Pack-o-Mat shop, manual hatch, momentum fan and 15 visible wrappers.
+- 17 Dec (v0.73.0) Series 01. Keep legacy cards and packets.
 - 16 Dec (v0.72.0 preview) Machine showdown, dealer return, Career clock and kicker fixes.
 - 5 Nov (v0.71.4): every chip colour: a white chip is worth 2 at any
   blinds (`CW.OPT.white`), so bets show all six colours (Chip Colours Lab).
 - 4 Nov (v0.71.3): the bank piles up: wins land on top (`pileAdd`), no
   re-sort after a win, hand or bet (owner liked the towers building).
-- 4 Nov (v0.71.2): the pot's towers stand until their chips fly (AWARD
-  no longer jitters them into a heap); the fold-win SHOW key removed.
 
 ## Open items (verified, not scheduled)
 
 - New Career: the opening reads sound/motion/haptics once per load (a
-  Settings change applies after a reload); packets added to a felt that
-  already has one can land on it; lab-only code still ships inside
+  Settings change applies after a reload); lab-only code still ships inside
   `pack-opening.js` and `vending-machine.js` (unreachable in the game).
 - New Career economy (plan, Stage 7): a House Packet returns 1.4-1.8× its
   price and money has nothing else to buy. The opponents don't know about
@@ -65,5 +63,5 @@ own speech bubbles (`claude/tender-dijkstra-zso8dm`).
 
 ## Next
 
-Series 01 uses the existing playable formats. Review the mobile vending machine, opening, album and inspection before the special event rules. The baseline AI tier benchmark needs separate attention (19 bb/100 in the Back Room).
+Series 01 uses the existing playable formats. Review the Career hub and album before the special event rules. The baseline AI tier benchmark needs separate attention (19 bb/100 in the Back Room).
 Workflow: [`WORKFLOW.md`](WORKFLOW.md).

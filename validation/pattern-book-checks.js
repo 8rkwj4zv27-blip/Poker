@@ -19,6 +19,13 @@ const indexHtml=read('index.html');
 const serviceWorker=read('sw.js');
 const crtCss=read('css/crt.css');
 const crtJs=read('js/crt.js');
+checkCabinet();
+function checkCabinet(){
+  const cabinet=read('js/pack-o-mat.js');
+  assert.ok(cabinet.includes('attachShadow') && cabinet.includes('id=hatch') && cabinet.includes('id=pay'));
+  assert.ok(cabinet.includes('CoinWorld.chipSpin') && cabinet.includes('assets/series01/6.webp'));
+  assert.ok(!cabinet.includes('localStorage') && !cabinet.includes('pf03'));
+}
 const book=read('pattern-book.html');
 const productionJs=['js/05-game-engine.js','js/06-presentation.js','js/07-ui-wiring.js','js/career-hub-live.js','js/home-boot.js','js/table-intro.js'];
 const liveCss=[...indexHtml.matchAll(/<link rel="stylesheet" href="(css\/[^"?]+)/g)].map(m=>m[1]);

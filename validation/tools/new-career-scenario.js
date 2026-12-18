@@ -197,33 +197,29 @@ async function run(base, width, height, reducedMotion){
     // 6. the shop: a Standard Packet bought with the bankroll, dropped, taken, laid on the felt
     await page.evaluate(() => { window.rolls = 0; });
     await tap(...await centre('[data-key="shop"]'));
-    await until(async () => (await shop()).mode === 'idle', 'the shop open');
-    await rolled('hub → shop');
+    await page.waitForSelector('#pack-o-mat[open]');
+    await page.waitForTimeout(380);
     step('16 matching wrappers and prices, highest to lowest', await fr.evaluate(() => {
-      const slots = VendingLab.slots(), defs = CareerLink.editions();
-      return slots.length === 16 && new Set(slots.map(s=>s.id)).size === 16 &&
-        slots.every(({id,i,r,c}) => {
-          const price = defs[id].price;
-          const tag = document.querySelector(`.vm-key[data-i="${i}"]`).previousElementSibling;
-          return r === Math.floor(i/4) && c === i%4 && Number(tag.textContent.replace(/,/g,'')) === price
-            && document.querySelector(`.vm-packet[data-i="${i}"]`).dataset.series === id
-            && (!i || price <= defs[slots[i-1].id].price);
-        });
+      const cells = [...document.querySelector('#pack-o-mat div').shadowRoot.querySelectorAll('.cell')];
+      const defs = Object.values(CareerLink.editions()).sort((a,b) => b.price-a.price);
+      return cells.length === 16 && cells.every((cell,i) =>
+        cell.getAttribute('aria-label').startsWith(defs[i].name+' ') &&
+        cell.querySelector('.price').textContent === '£'+defs[i].price &&
+        cell.querySelector('.front').style.backgroundPosition.split(' ').every((v,k) =>
+          Math.abs(parseFloat(v)-[defs[i].art%4,Math.floor(defs[i].art/4)][k]*100/3)<.001));
     }));
-    if (SHOTS) await page.screenshot({ path:path.join(SHOTS, width+'-machine.png') });
-    const slot = await fr.evaluate(() => VendingLab.slots().find(q => q.id === 'standard'));
-    const k = await fr.evaluate(i => { const r = document.querySelector(`.vm-key[data-i="${i}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, slot.i);
-    await tap(ifr.x + k[0], ifr.y + k[1]);
-    await until(async () => (await shop()).order.length === 1, 'one chosen');
-    const bank1 = (await save()).bank;
-    const [kx, ky] = await centre('[data-key="play"]');
-    await touch.start(kx, ky); await page.waitForTimeout(600); await touch.end();
-    await until(async () => { const q = await shop(); if (q.stuck){ const [wx, wy] = await centre('.vm-window'); await tap(wx, wy); } return q.mode === 'idle' && q.tray >= 1; }, 'the packet dropped', 60000);
+    await tap(...await centre('#pack-o-mat #p15'));
+    const payPoint = await centre('#pack-o-mat #pay');
+    await touch.start(...payPoint); await page.waitForTimeout(550); await touch.end();
+    await page.waitForSelector('#pack-o-mat #hatch.full');
     s = await save();
     step('bought: £100 and one Standard Packet, saved together', s.bank === bank1 - 100 && s.packets.join() === 'standard', 'bank ' + bank1 + ' -> ' + s.bank);
-    await tap(...await centre('[data-key="shop"]'));   // LEAVE: the packet comes to the felt
+    await tap(...await centre('#pack-o-mat #hatch'));
+    await page.waitForTimeout(550);
+    await tap(...await centre('#pack-o-mat #sweep'));
+    await page.waitForSelector('#pack-o-mat #tune:enabled');
+    await tap(...await centre('#pack-o-mat #tune'));
     await until(async () => { const q = await shop(); return q.mode === 'hub' && q.hub.packets === 1 && !q.hub.busy; }, 'the packet on the felt');
-    await rolled('shop → hub');
 
     // 7. a reload: the same bankroll, the same cards, the packet still sealed on the felt
     const before = await save();
