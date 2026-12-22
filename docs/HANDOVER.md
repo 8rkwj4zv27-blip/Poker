@@ -6,7 +6,7 @@ note"). Keep it to one screen: replace old lines rather than adding to them.
 If this note and the code disagree, the code wins.
 
 Build: `v0.73.1-dev · Pack-o-Mat`
-Updated: 18 December 2026
+Updated: 22 December 2026
 
 ## Where the game is
 
@@ -25,13 +25,12 @@ the table sweep, the lab suites) pass.
 
 ## Recent changes (newest first)
 
+- 22 Dec — Independent specialist review, revision and verification required by project instructions.
 - 18 Dec (v0.73.1) Pack-o-Mat shop, manual hatch, momentum fan and 15 visible wrappers.
 - 17 Dec (v0.73.0) Series 01. Keep legacy cards and packets.
 - 16 Dec (v0.72.0 preview) Machine showdown, dealer return, Career clock and kicker fixes.
 - 5 Nov (v0.71.4): every chip colour: a white chip is worth 2 at any
   blinds (`CW.OPT.white`), so bets show all six colours (Chip Colours Lab).
-- 4 Nov (v0.71.3): the bank piles up: wins land on top (`pileAdd`), no
-  re-sort after a win, hand or bet (owner liked the towers building).
 
 ## Open items (verified, not scheduled)
 

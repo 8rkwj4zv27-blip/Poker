@@ -2,6 +2,15 @@
 
 Poker Faces is a mobile-first, single-player Texas Hold'em game primarily designed to be played as an installed PWA on iPhone.
 
+## Independent review is part of the work
+
+For every scoped change, follow [the review workflow](docs/WORKFLOW.md)
+from planning through handoff. The lead must assign separate, relevant
+review agents when available and permitted. Keep reviewers independent of
+the work they assess. Return findings to the maker, then have reviewers
+verify the revision. Report missing coverage explicitly. Reviewers do not
+spawn further reviewers. Apply the same process to labs and gameplay rules.
+
 ## Core design principle
 
 The player should feel like they are operating a strange, tactile little poker machine rather than navigating a conventional mobile UI.
