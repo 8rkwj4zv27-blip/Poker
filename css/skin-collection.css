@@ -1,0 +1,55 @@
+/* Only the binding, drawer and vending hardware change. The printed
+   stock, foil, packet art, and the geometry of the moving parts are shared. */
+html[data-case=b] :is(.cb-layer,.ci-root,#pack-o-mat>div) {
+  --binding:#4c535a;--ridge:#727d83;--recess:#282d33;
+  --lining:#233c43;--paper:#dfded7;--readout:#ecf2df;
+  --cap:#eceae2;--legend:#202529;--accent:#ff7946;
+  --cabinet:linear-gradient(120deg,#f4f3ed,#b5b8b8);
+}
+html[data-case=c] :is(.cb-layer,.ci-root,#pack-o-mat>div) {
+  --binding:#426342;--ridge:#86ae56;--recess:#172c31;
+  --lining:#192d42;--paper:#b1dc6c;--readout:#dcff86;
+  --cap:#384458;--legend:#f7ffdc;--accent:#d3f967;
+  --cabinet:linear-gradient(119deg,#d9ff8f6e 13%,transparent 13% 17%,#e7ffbc33 17% 20%,transparent 20%),var(--pf-case,#95c460);
+}
+html[data-case=d] :is(.cb-layer,.ci-root,#pack-o-mat>div) {
+  --binding:#743c24;--ridge:#a46438;--recess:#341b12;
+  --lining:#482126;--paper:#ebc483;--readout:#ffd18b;
+  --cap:#f3dfb7;--legend:#301e11;--accent:#ff9954;
+  --cabinet:linear-gradient(115deg,#32686e,#13323a);
+}
+html:is([data-case=b],[data-case=c],[data-case=d]) {
+  #pack-o-mat>div {
+    --hi:var(--paper);--face:var(--ridge);--trim:var(--recess);--shade:var(--binding);
+    --sign:var(--paper);--well:var(--lining);--flash:var(--accent);
+  }
+  .cb-layer {
+    --cb-hide:var(--binding);--cb-hide-lo:var(--recess);--cb-hide-hi:var(--ridge);
+    --cb-ink:#11151b;--cb-velvet:var(--lining);--cb-velvet-lo:var(--recess);
+    --cb-velvet-hi:color-mix(in srgb,var(--lining),white 14%);
+    --cb-edge:var(--paper);--cb-edge-lo:var(--ridge);
+  }
+  .cb-layer .cb-tab {color:var(--paper);text-shadow:none}
+  .cb-layer :is(.cb-tab.is-at,.cb-turn:not(.is-off)) {
+    color:#182028;background:var(--accent);box-shadow:inset 2px 2px #fff6,inset -2px -2px #0003;
+  }
+  .cb-layer .cb-turn:not(.is-off)::before {background:#182028}
+  .ci-drawer {
+    --pc-leather:var(--cabinet);--pc-leather-hi:var(--paper);--pc-leather-lo:var(--binding);
+    --pc-edge-lo:var(--recess);
+  }
+  .ci-drawer .ci-crt {background:var(--lining);color:var(--readout)}
+  .ci-drawer .ci-keys button {
+    background:var(--cap);color:var(--legend);text-shadow:none;
+    border-color:var(--recess);
+    box-shadow:inset 2px 2px #fff5,inset -2px -3px #0002,0 5px var(--binding),0 7px #05080c;
+  }
+  .ci-drawer .ci-keys .ci-key {background:var(--accent);color:#192028}
+  .ci-drawer .ci-keys button:active {transform:translateY(4px);box-shadow:inset 0 2px #0002,0 1px var(--binding)}
+}
+html:is([data-case=b],[data-case=c]) .cb-layer {
+  .cb-cover {background:var(--cabinet)}
+  .cb-cover::after,.cb-board::after {border:1px solid #14202d50}
+  .cb-mark {text-shadow:0 2px var(--paper)}
+}
+html[data-case=d] .cb-layer .cb-mark {color:var(--paper);text-shadow:0 2px var(--recess)}

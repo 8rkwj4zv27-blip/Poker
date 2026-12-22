@@ -40,6 +40,13 @@ reached `main`. Releases before v0.39.8 are recorded in
   and a tool that plays whole Career events to measure it
   (`validation/tools/event-sim.js`).
 
+## v0.74 · Machine skins
+
+- **v0.74.3** — Release Original, Studio, Atomic and Analogue to the installed game. Machine selection travels with settings backups.
+- **v0.74.2** — Machine consistency pass, inset header keys, linear Studio fader and corrected capped wager prompts.
+- **v0.74.1** — Match action, result and shop keys to the selected machine. Original gets the Pack-o-Mat key finish.
+- **v0.74.0** — Machine skins in Settings with live hardware controls and a separate device preference.
+
 ## v0.73 · Series 01
 
 - **v0.73.1** — 18 December 2026. Pack-o-Mat in Career with multi-buy, manual collection and a swipeable stash of sealed Series 01 packets.

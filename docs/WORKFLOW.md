@@ -66,9 +66,8 @@ to verify each applicable entry debit, ticket use and prize occurs exactly once.
 For a shared UI change, inventory actual control hosts, including generated
 elements, shadow roots and controls moved between panels. Test all affected
 skins, including Original. Include 320×700, 375×745 and 430×932 where
-layout is affected. Use the [touch harness](../validation/tools/touch-harness.js)
-and [pattern book checks](../validation/pattern-book-checks.js) alongside
-visual review. Where present, also run the skin-specific layout and key checks.
+layout is affected. Use the [layout harness](../validation/tools/machine-layout.html)
+and [key check](../validation/machine-keys.js) alongside visual review.
 Record results by state so that checking one button never clears a whole screen.
 
 - Home, resume, Custom Game, Settings, all affected Workshop tabs and back keys.
@@ -79,8 +78,8 @@ Record results by state so that checking one button never clears a whole screen.
   elimination, event result, secondary key and Back to the Hub.
 - Affected P.I.P., tutorial, history, accessibility and confirmation overlays.
 
-For instance, Quick Resolve, Showdown, Award Pot and Next Hand may appear
-on distinct controls or reuse controls across states. A screenshot
+For instance, Quick Resolve has its own face. Showdown and Award Pot reuse
+one control, and Next Hand can move onto a separate drum face. A screenshot
 of Fold, Call and Raise cannot establish coverage of any of those states.
 
 ## 4. Return, revise and verify
