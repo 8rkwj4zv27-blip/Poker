@@ -54,7 +54,7 @@ const same = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
 function fill(){
   Object.keys(storage).forEach(k => delete storage[k]);
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-  put('felt.settings', { sound:true, playerName:'Thom ♠', theme:'emerald' });
+  put('felt.settings', { sound:true, playerName:'Thom ♠', theme:'emerald', machineSkin:'c' });
   put('felt.stats', { hands:312, won:120, showdownsWon:40, biggestPot:2200, net:900 });
   put('felt.table', { handNumber:7, players:[] });
   put('felt.career', { v:1, bankroll:4200, eventsPlayed:3, eventsWon:1, rosters:{} });
@@ -117,6 +117,7 @@ check('a save code round-trips too, names with symbols included', () => {
   const back = SaveData.parse(SaveData.toCode(save));
   same(back, save);
   assert.strictEqual(back.data['felt.settings'].playerName, 'Thom ♠');
+  assert.strictEqual(back.data['felt.settings'].machineSkin, 'c');
 });
 
 check('a restore clears what the save does not have', () => {

@@ -1432,3 +1432,6 @@ the hub's parts never load.
 - Archived: `career-preview-lab.html` and its host, and the `new-career/`
   home-screen copy (v0.68.0) are in `main`'s history at `a28cf9b`.
 
+
+## Machine skins · 0.74
+Settings and display binding live in js/skins.js and css/skins.css. The skin-keys, skin-rotor and skin-collection scripts handle travel, wagers and shop presentation. Matching rotor, collection and overlay styles live in css/skin-*.css. The machine selection lives in `felt.settings.machineSkin` and is included in Save Data. The legacy preview preference is migrated once.

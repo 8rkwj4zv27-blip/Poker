@@ -712,7 +712,7 @@ const Store = (function(){
 
 const DEFAULT_SETTINGS = {
   coach:false, strength:true, review:false, faces:true,
-  theme:'emerald', fourColour:false, cardBack:'table', tableTalk:true,
+  theme:'emerald', machineSkin:'a', fourColour:false, cardBack:'table', tableTalk:true,
   // Settings → The deck → Card holder (js/card-holder.js): 'brass' or 'classic'
   cardHolder:'brass',
   // Settings → Dealing (js/deal-styles.js): { on, rarity, scope }; null = FLICK alone
@@ -765,7 +765,7 @@ const DEFAULT_SETTINGS = {
 const DEFAULT_STATS = { hands:0, won:0, showdownsWon:0, biggestPot:0, net:0 };
 const SAVE_VERSION = 1;
 /* Bump on every release so the main-menu header shows what's actually installed. */
-const BUILD_VERSION = 'v0.73.1-dev · Pack-o-Mat';
+const BUILD_VERSION = 'v0.74.3-dev · Machine skins';
 
 let settings = Object.assign({}, DEFAULT_SETTINGS, Store.get('felt.settings', {}));
 // The Settings menu cleanup dropped RELAXED from the Game Speed control

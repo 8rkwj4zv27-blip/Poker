@@ -5,7 +5,7 @@ in the same pull request as the change (rules in `CLAUDE.md`, "Handover
 note"). Keep it to one screen: replace old lines rather than adding to them.
 If this note and the code disagree, the code wins.
 
-Build: `v0.73.1-dev · Pack-o-Mat`
+Build: `v0.74.3-dev · Machine skins`
 Updated: 22 December 2026
 
 ## Where the game is
@@ -19,18 +19,17 @@ buy-in feed, Table Intro, end screens) under Settings → Career; opponents with
 talk; P.I.P. the coach (tap only, with the end-of-hand report); Settings and
 the Workshop (skins); save data (back up, restore, start over).
 
-Checked 13 Oct (v0.71.0): all 25 suites (`npm test`) and the nine
-browser checks (`npm run browser-checks`: the play-test, the scenarios,
-the table sweep, the lab suites) pass.
+Four whole-game machine skins are available in Settings → Play. The
+selection is saved with settings. The existing Back Room AI benchmark
+failed on the unchanged baseline.
 
 ## Recent changes (newest first)
 
-- 22 Dec — Independent specialist review, revision and verification required by project instructions.
+- 22 Dec (v0.74.3) — Original, Studio, Atomic and Analogue ship together.
+- 22 Dec — Independent review and retesting now required by the project instructions.
 - 18 Dec (v0.73.1) Pack-o-Mat shop, manual hatch, momentum fan and 15 visible wrappers.
 - 17 Dec (v0.73.0) Series 01. Keep legacy cards and packets.
 - 16 Dec (v0.72.0 preview) Machine showdown, dealer return, Career clock and kicker fixes.
-- 5 Nov (v0.71.4): every chip colour: a white chip is worth 2 at any
-  blinds (`CW.OPT.white`), so bets show all six colours (Chip Colours Lab).
 
 ## Open items (verified, not scheduled)
 

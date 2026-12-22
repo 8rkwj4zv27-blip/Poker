@@ -358,11 +358,12 @@ function wireUI(){
 
   // keyboard shortcuts
   document.addEventListener('keydown', e=>{
-    if (!pendingHumanPlayer) return;
+    if (!pendingHumanPlayer || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open],.sheet.open,#confirm-dialog:not(.hidden),.rolling')) return;
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key==='f' || e.key==='F'){ humanAct('fold'); }
     else if (e.key==='c' || e.key==='C'){ humanAct('call'); }
-    else if (e.key==='r' || e.key==='R'){ $('btn-raise').click(); }
+    else if ((e.key==='r' || e.key==='R') && !$('btn-raise').matches(':disabled,.btn-disabled')){ $('btn-raise').click(); }
   });
 
   window.addEventListener('resize', checkOrientation);

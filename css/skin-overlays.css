@@ -1,0 +1,151 @@
+/* Secondary instruments. Preserve the game's CRT filters, movement, semantic
+   win/loss colours and original Workshop samples. No changes to box sizes. */
+html:is([data-case=b],[data-case=c],[data-case=d]) {
+  --os-screen:color-mix(in srgb,var(--pf-glass) 65%,#04080e);
+  --os-paper:color-mix(in srgb,var(--pf-type) 60%,white);
+  --os-secondary:color-mix(in srgb,var(--os-paper) 76%,var(--os-screen));
+  --os-plate:color-mix(in srgb,var(--pf-bed) 78%,#090e14);
+  --os-highlight:color-mix(in srgb,var(--pf-signal) 74%,#fff);
+  --os-trim:inset 0 2px #ffffff30,inset 0 -3px #0004,0 3px var(--pf-edge);
+
+  & :is(#workshop,#tour,.fr-card,#log-drawer,#scoring-guide-sheet,#confirm-newtable){
+    --ms-edge:var(--pf-edge);
+    --ms-well:var(--os-screen);
+    --ms-plate:var(--pf-bed);
+    --ms-plate-hi:color-mix(in srgb,var(--pf-bed) 72%,white);
+    --ms-plate-lo:color-mix(in srgb,var(--pf-bed) 65%,black);
+    --ms-print:var(--os-paper);
+    --ink:var(--os-paper);
+    --ink-dim:var(--os-paper);
+    --ink-faint:var(--os-secondary);
+    --accent:var(--pf-signal);
+    --accent-bright:var(--os-highlight);
+    --accent-ink:#17191c;
+  }
+  & #workshop .lobby-card, & .stage-results-machine {
+    background:var(--pf-case);
+    border-color:var(--pf-edge);
+  }
+  & #workshop .lobby-card{
+    box-shadow:inset 3px 3px var(--pf-lit),inset -4px -4px var(--pf-dark),0 6px var(--pf-edge);
+  }
+  & :is(.fr-card,#log-drawer,#scoring-guide-sheet,#confirm-newtable,#workshop .setup-head){
+    background:linear-gradient(135deg,#ffffff09,transparent 45%),var(--os-plate);
+    color:var(--os-paper);
+    border-color:var(--pf-edge);
+    box-shadow:inset 0 3px var(--pf-shell),inset 0 -4px #0005,0 5px var(--pf-edge);
+  }
+  & #workshop :is(.hint,.ts,.ws-use-note){ color:var(--os-secondary); }
+  & #workshop .ws-use-note{ color:var(--pf-print); text-shadow:none; }
+  & #workshop .sheet-section .ws-use-note{ color:var(--os-secondary); }
+  & :is(.fr-card h4,#workshop .setup-title,#log-drawer h3,#log-list .marker,#scoring-guide-sheet .setup-title){
+    color:var(--os-highlight);
+    text-shadow:0 2px #0005;
+  }
+  & :is(.fr-card,#log-drawer,#scoring-guide-sheet,#confirm-newtable,#workshop) :is(.icon-btn,.btn-primary,.btn-secondary,.tour-skip,.segmented button,.ws-use-key){
+    background:var(--pf-utility);
+    color:var(--pf-keyink);
+    border-color:var(--pf-edge);
+    border-radius:var(--pf-r);
+    text-shadow:none;
+  }
+  & :is(.fr-card,#scoring-guide-sheet,#confirm-newtable,#workshop) :is(.btn-primary,.segmented button.active,.ws-use-key.is-on){
+    background:var(--pf-raise);
+    color:#17191c;
+  }
+  & :is(.fr-card,#log-drawer,#scoring-guide-sheet,#confirm-newtable,#workshop) :is(.icon-btn,.btn-primary,.btn-secondary,.tour-skip,.segmented button,.ws-use-key):not(:active,.is-pressed){
+    box-shadow:var(--os-trim);
+  }
+
+  /* P.I.P. and report. Keep grade, risk and honesty colours independent. */
+  & .prp{
+    --prp-glass:var(--os-screen);
+    --prp-ink:var(--os-paper);
+    --prp-bright:var(--pf-led);
+    --prp-dim:var(--os-secondary);
+  }
+  & .prp-glass{
+    border-color:var(--pf-edge);
+    box-shadow:inset 0 3px #0007,0 0 0 2px var(--pf-shell),0 5px var(--pf-edge);
+  }
+  & .ctk--screen{
+    background:repeating-linear-gradient(180deg,transparent 0 2px,#0003 2px 3px),var(--os-screen);
+    color:var(--pf-led);
+  }
+  & .ctk--screen .ctk-tail::after{ background:var(--os-screen); }
+
+  /* The clock keeps its own lifted shadow and the tape keeps its outcome rim. */
+  & #felt .event-clock{ background:var(--pf-case); border-color:var(--pf-edge); }
+  & #felt .event-clock .instrument-label{ color:var(--pf-print); text-shadow:none; }
+  & :is(.stage-results-machine,.career-result-panel,.event-clock){
+    --machine-case:var(--os-plate);
+    --machine-glass:var(--os-screen);
+    --pc-leather-hi:var(--pf-lit);
+    --pc-leather-lo:var(--pf-dark);
+    --pc-edge-lo:var(--pf-edge);
+    --crt-bezel:var(--pf-edge);
+    --crt-ink-info:var(--os-paper);
+  }
+  & :is(.sd-plate:not(.sd-kicker,.sd-split),.wh-plate){
+    color:var(--pf-led);
+    background:var(--os-screen);
+    border-color:var(--pf-shell);
+  }
+  /* The winning plate sets its felt and stroke inline. */
+  & .wh-plate{ --felt-2:var(--os-screen); border-color:var(--pf-shell)!important; }
+  & .wh-plate > div > span+span{ color:var(--pf-led); }
+  & .wh-plate span+span{ border-color:var(--os-secondary); }
+}
+
+/* The moving sides and cabinet returns are visible between resting states. */
+@layer hardware {
+ html[data-case]:not([data-case=a]) {
+  #app #console-flip{--machine-case:var(--pf-bed);--accent:var(--pf-signal)}
+  #app :is(#workshop,#scoring-guide-sheet,#confirm-newtable,#awards,#rankings)>.lobby-card,
+  #app :is(#scoring-guide-sheet,#confirm-newtable)>.sheet-body{
+   background:var(--pf-case)!important;border-color:var(--pf-edge)!important;box-shadow:var(--pf-lip)!important
+  }
+  #app :is(#scoring-guide-sheet,#confirm-newtable,#workshop) .sheet-section:not(.st-bare),
+  #app #cm .cm-sheet{
+   color:var(--os-paper)!important;background:var(--os-screen)!important;border-color:var(--pf-edge)!important;
+   border-radius:var(--pf-r)!important;box-shadow:var(--pf-in)!important
+  }
+  #app :is(#scoring-guide-sheet,#confirm-newtable,#cm .cm-sheet) :is(h2,h3,p,.hint){color:var(--os-paper)!important;text-shadow:none!important}
+  #app :is(#cm,.cb-layer) .cm-seg button,
+  #app #workshop .ws-tabs button,#app #close-log{
+   color:var(--pf-keyink)!important;background:var(--pf-utility)!important;border:1px solid var(--pf-edge)!important;
+   border-radius:var(--pf-r)!important;box-shadow:inset 0 2px #fff5,inset 0 -3px #0003,0 3px var(--pf-edge)!important;text-shadow:none!important
+  }
+  #app #workshop .ws-tabs button.active,#app #cm-done,#app #cb-done{
+   background:var(--pf-signal)!important;color:#151818!important
+  }
+  #app :is(#cm,.cb-layer) .cm-seg button:active,#app #workshop .ws-tabs button:active,#app #close-log:active{
+   translate:0 2px!important;transform:none!important;box-shadow:inset 0 3px #0003,0 1px var(--pf-edge)!important
+  }
+  #app #settings-sheet .btn-danger{--k:#8c3432!important;color:#fff1e6!important}
+ }
+ @media(max-width:359px){
+  #app #workshop .ws-tabs{grid-template-columns:1fr 1fr 1.23fr .93fr!important;gap:6px 4px!important;padding-inline:3px!important}
+  #app #workshop .ws-tabs button{padding-inline:0!important;font-size:6.5px!important;letter-spacing:0!important}
+ }
+}
+@layer hardware {
+ html[data-case]:not([data-case=a]) #app :is(#rankings,#workshop,#setup)::after{
+  border:3px solid var(--pf-edge)!important;box-shadow:inset 3px 3px var(--pf-lit),inset -3px -4px var(--pf-dark),0 5px var(--pf-edge)!important
+ }
+ @media(max-width:370px){
+  #app #workshop :is(#theme-seg,[data-tr=coins],.ws-tab[data-ws-tab=chips] .ws-finish-seg){
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding-bottom:8px!important
+  }
+  #app #workshop :is(#theme-seg,[data-tr=coins],.ws-tab[data-ws-tab=chips] .ws-finish-seg) button{
+   min-width:0!important;width:100%!important;min-height:40px!important
+  }
+  #app #workshop .ws-tab[data-ws-tab=chips] .ws-finish-seg button:last-child:nth-child(odd){grid-column:1/-1}
+  #app #setup #type-seg button{min-width:0!important;padding-inline:2px!important;white-space:normal!important}
+ }
+}
+@media(max-width:370px){
+ html[data-case=a] #app #setup #type-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ html[data-case=a] #app #setup #type-seg button:first-child{grid-column:1/-1}
+ html[data-case=a] #app #setup #type-seg button{font-size:12px;font-family:'Pixelify Sans',monospace;font-weight:700;letter-spacing:0}
+}

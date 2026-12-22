@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf-8><title>Machine layout audit</title>
+<style>body{margin:0}iframe{border:0;vertical-align:top}pre{white-space:pre-wrap}</style>
+<pre id="results">Checking…</pre>
+<script>
+const out=document.querySelector('pre'), delay=ms=>new Promise(done=>setTimeout(done,ms))
+async function run(){
+ const errors=[]
+ let checks=0
+ for(const [width,height] of [[320,700],[375,745],[430,932]]){
+  const frame=document.createElement('iframe')
+  frame.width=width;frame.height=height
+  frame.src=new URL('../../index.html',location.href)
+  const loaded=new Promise(done=>frame.onload=done)
+  document.body.append(frame);await loaded
+  const w=frame.contentWindow,d=w.document,find=id=>d.getElementById(id)
+  await d.fonts.ready
+  const orig=d.documentElement.dataset.case
+  const storage=w.localStorage.getItem('felt.settings')
+  w.addEventListener('error',e=>errors.push(e.message))
+  for(const skin of 'abcd'){
+   const label=width+skin
+   function check(group){
+    for(const b of d.querySelectorAll(group)){
+     const r=b.getBoundingClientRect(),p=b.parentElement.getBoundingClientRect()
+     if(!r.width||!r.height)continue
+     checks++
+     const key=b.id||b.textContent.trim().slice(0,18)
+     const inset=Math.min(r.top-p.top,p.bottom-r.bottom,r.left-p.left,p.right-r.right)
+     if(inset < (b.matches('.setup-head>.icon-btn')?3:-1))errors.push(label+' '+key+' inset '+Math.round(inset))
+     const range=d.createRange()
+     range.selectNodeContents(b)
+     for(const rect of range.getClientRects()){
+      if(!rect.width||!rect.height)continue
+      if(rect.left<r.left-1||rect.right>r.right+1||rect.top<r.top-2||rect.bottom>r.bottom+2){
+       errors.push(label+' '+key+' content exceeds face')
+       break
+      }
+     }
+     if(b.hasAttribute('data-keycap')){
+      const lip=w.getComputedStyle(b,'::after')
+      const housing=(b.closest('.home-row')?b.closest('.pc-control-bay'):b.parentElement).getBoundingClientRect()
+      if(r.bottom-parseFloat(lip.bottom)>housing.bottom+1)errors.push(label+' '+key+' socket extends below parent')
+     }
+    }
+   }
+   w.openOverlay('settings')
+   d.querySelector('[data-machine="'+skin+'"]').click()
+   await delay(100)
+   check('#settings-sheet .setup-head>.icon-btn,#machine-pick button,#settings-sheet .segmented button')
+   if(find('settings-back').getBoundingClientRect().width===0)throw Error('Settings hidden')
+   find('settings-back').click()
+   check('#home .pc-control-bay button')
+   for(const id of ['setup','rankings','workshop','scoring-guide-sheet']){
+    const el=find(id),old=el.className
+    el.classList.remove('hidden');el.classList.add('open')
+    check('#'+id+' .setup-head>.icon-btn,#'+id+' .segmented button')
+    if(id==='workshop'){
+     for(const tab of el.querySelectorAll('.ws-tab')){
+      const prev=tab.className
+      tab.classList.add('is-on')
+      check('#workshop .ws-tab.is-on .segmented button')
+      tab.className=prev
+     }
+    }
+    el.className=old
+   }
+   out.textContent=label+' · '+checks+' controls · '+errors.length+' flags'
+  }
+  d.querySelector('[data-machine="'+orig+'"]').click()
+  if(storage===null)w.localStorage.removeItem('felt.settings')
+  else w.localStorage.setItem('felt.settings',storage)
+  frame.remove()
+ }
+ out.textContent='Complete '+checks+' checks, '+errors.length+' flags\n'+errors.join('\n')
+}
+run().catch(e=>out.textContent=e.stack)
+</script>

@@ -77,3 +77,12 @@ new Career's own save; Settings → Career), `felt.arcade`, `felt.finishes`,
 
 A new saved key also joins `SaveData.KEYS` (`js/save-data.js`) so backups
 carry it; `save-data-checks.js` fails until it does.
+
+## Machine skins · 0.74
+Settings and display binding live in js/skins.js and css/skins.css. The skin-keys, skin-rotor and skin-collection scripts handle travel, wagers and shop presentation. Matching rotor, collection and overlay styles live in css/skin-*.css. The machine selection lives in `felt.settings.machineSkin` and is included in Save Data. The legacy preview preference is migrated once.
+
+### Machine QA · 0.74.3
+
+Run validation/tools/machine-layout.html from a disposable local preview. It cycles the skin setting, temporarily opens panels and measures headers, text and key housings at 320×700, 375×745 and 430×932. Inspect flagged rectangles at the actual viewport. Run validation/machine-keys.js for live host coverage. Neither check tests motion.
+
+For release review, play through each skin from the menu and from a resumed table. Verify the initial Career mount, album, shop and confirmation prompts. At the table inspect live blinds, stack, presets, slider ends, capped opponent, all-in, cancel, folded Quick Resolve, locked Showdown, award and secondary actions, then Next Hand and return to the Hub. Repeat switching with reduced motion. Record anything skipped or blocked separately from passes.

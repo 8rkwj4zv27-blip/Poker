@@ -121,6 +121,7 @@
 
   // PLAY
   const play = plate('play', 'Play');
+  if (document.getElementById('machine-pick')) play.appendChild(row('Machine skin', 'Applies immediately on this device.', take('machine-pick'), 'below'));
   play.appendChild(row('Game speed', 'Pauses between deals and moves.', take('speed-seg')));
   play.appendChild(row('Auto-continue', 'Deals the next hand by itself.', take('sw-autodeal')));
   play.appendChild(row('Award Pot', 'When the machine waits for your AWARD POT press before paying out.', take('sd-award-seg'), 'below'));
@@ -845,9 +846,9 @@
   const tf = fieldOf('theme-seg');
   const cabCap = captionOnly();
   pages.cabinet.appendChild(cabCap);
-  pages.cabinet.appendChild(keysPlate('Colour', themeSeg, 'The whole machine: the case, the felt, the rail and the gold.'));
+  pages.cabinet.appendChild(keysPlate('Colour', themeSeg, 'Base colours for Original. Choose a machine skin in Settings → Play.'));
   if (tf) tf.remove();
-  themeSeg.addEventListener('click', e => { const k = e.target.closest('button'); if (k) setTimeout(() => sayOn(cabCap, k.textContent.trim() + '  ·  in use'), 0); });
+  themeSeg.addEventListener('click', e => { const k = e.target.closest('button'); if (k) setTimeout(() => sayOn(cabCap, k.textContent.trim() + '  ·  Original'), 0); });
 
   /* SCREENS: the table's own readouts, cycling real lines; six keys for
      the looks, each applied to every screen at once. */
@@ -950,7 +951,7 @@
   const SOUNDS = [...soundSeg.querySelectorAll('button')].map(x => x.textContent.trim());
   hold(chipStage.querySelector('.wss-caption'), () => SKINS.flatMap(k => SIZES.flatMap(z => SOUNDS.map(o => 'Skin: ' + k.name + dot + z + dot + o))).concat(SIZES.map(z => 'Chip size: ' + z), SOUNDS.map(o => 'Coin sound: ' + o), SKINS.map(k => 'Skin: ' + k.name)), writeSay);
   hold(skinNote, () => SKINS.map(k => k.note));
-  hold(cabCap.querySelector('.wss-caption'), () => [...themeSeg.querySelectorAll('button')].map(x => x.textContent.trim() + dot + 'in use'), writeSay);
+  hold(cabCap.querySelector('.wss-caption'), () => [...themeSeg.querySelectorAll('button')].map(x => x.textContent.trim() + dot + 'Original'), writeSay);
   hold(keyStage.querySelector('.wss-caption'), () => (pressSet ? pressSet.options.map(o => o.name + ': press any key to feel it.') : []).concat('Press any key to feel it.'), writeSay);
   pages.screens.querySelectorAll('.ws-finish-note').forEach(n => hold(n, () => crtSet ? crtSet.options.map(o => o.note) : []));
   pages.buttons.querySelectorAll('.ws-finish-note').forEach(n => hold(n, () => pressSet ? pressSet.options.map(o => o.note) : []));
@@ -976,7 +977,7 @@
     else if (k === 'chips'){ borrowFelt(true); holdPreview(true); sayOn(chipStage, 'Skin: ' + noteOf(skinSeg).trim() + '  ·  ' + noteOf(sizeSeg).trim() + '  ·  ' + noteOf(soundSeg).trim()); setTimeout(() => throwChips(8), 200); }
     else if (k === 'bank') setTimeout(playLoad, 250);
     else if (k === 'showdown'){ borrowFelt(true, sdFelt); holdPreview(true); paintStyle(); paintKey(); setTimeout(potReady, 250); }
-    else if (k === 'cabinet') sayOn(cabCap, noteOf(themeSeg).trim() + '  ·  in use');
+    else if (k === 'cabinet') sayOn(cabCap, noteOf(themeSeg).trim() + '  ·  Original');
     else if (k === 'screens') cycleLines(true);
   }
   wsScreen.addEventListener('click', e => {

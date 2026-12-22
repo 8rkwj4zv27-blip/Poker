@@ -1,5 +1,13 @@
-const CACHE_NAME = 'poker-v73-1';
+const CACHE_NAME = 'poker-v74-3';
 const APP_SHELL = [
+  './css/skins.css?v=74-3',
+  './css/skin-overlays.css?v=74-3',
+  './css/skin-collection.css?v=74-3',
+  './css/skin-rotor.css?v=74-3',
+  './js/skins.js?v=74-3',
+  './js/skin-keys.js?v=74-3',
+  './js/skin-collection.js?v=74-3',
+  './js/skin-rotor.js?v=74-3',
   './',
   './index.html',
   './manifest.json',
@@ -46,7 +54,7 @@ const APP_SHELL = [
   './css/crt.css?v=3',
   './css/workshop.css?v=65-0',
   './js/01-poker-math.js?v=ai-1',
-  './js/02-support-systems.js?v=73-1',
+  './js/02-support-systems.js?v=74-3',
   './js/03-opponents.js?v=67-0',
   './js/04-modes-and-scoring.js?v=73-0',
   './js/05-game-engine.js?v=73-0',
@@ -62,7 +70,7 @@ const APP_SHELL = [
   './js/ticket-feed.js?v=1',
   './js/table-intro.js?v=64',
   './js/08-dev-mode.js?v=68-0',
-  './js/09-controls.js?v=64-5',
+  './js/09-controls.js?v=74-3',
   './js/home-cast.js?v=64-5',
   './js/home-boot.js?v=64-5',
   './js/dashboard.js?v=1',
@@ -89,7 +97,7 @@ const APP_SHELL = [
   './js/coach-report.js?v=1',
   './js/tutorial.js?v=62-2',
   './js/workshop-rack.js?v=1',
-  './js/workshop.js?v=69-0',
+  './js/workshop.js?v=74-3',
   './js/save-data.js?v=69-0',
   './js/career-link.js?v=73-1',
   // the new Career's hub: js/career-link.js loads these itself, with this tag
